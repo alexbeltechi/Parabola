@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DS_DEFAULT_SOCIAL, dsSocialSaid, dsSocialSigned, dsSocialSlidePlan } from "../social";
-import { dsCanvasFamily, dsLiftLightness } from "../social-canvas";
+import { dsCanvasFamily, dsImageSize, dsLiftLightness, dsSocialWordRuns } from "../social-canvas";
 import { dsZip } from "../zip";
 
 test("a slide on a picture: the title straight on it under Mixed, a sentence boxed, low in the frame", () => {
@@ -64,4 +64,23 @@ test("a zip holds bytes as well as text", () => {
   assert.ok(at > 0, "the PNG's bytes are in the zip as they were");
   assert.ok(new TextDecoder().decode(zip).includes("b.png"));
   assert.equal(new DataView(zip.buffer).getUint32(zip.length - 22, true), 0x06054b50);
+});
+
+test("canvas words keep the text's own spaces: emphasis inside a word adds none", () => {
+  const said = (text: string) => dsSocialWordRuns(text).map((word) => word.map((r) => (r.loud ? `[${r.text}]` : r.text)).join(""));
+  assert.deepEqual(said("*Great*!"), ["[Great]!"]);
+  assert.deepEqual(said("un*break*able"), ["un[break]able"]);
+  assert.deepEqual(said("The hard part isn't *what AI can do.*"), ["The", "hard", "part", "isn't", "[what]", "[AI]", "[can]", "[do.]"]);
+  assert.deepEqual(dsSocialWordRuns("un*break*able")[0].map((r) => r.loud), [false, true, false]);
+});
+
+test("a picture's own size, not the size it's shown at", () => {
+  const img = { width: 300, height: 300, naturalWidth: 4000, naturalHeight: 3000 } as unknown as CanvasImageSource;
+  assert.deepEqual(dsImageSize(img), { width: 4000, height: 3000 });
+  const video = { width: 320, height: 180, videoWidth: 1920, videoHeight: 1080 } as unknown as CanvasImageSource;
+  assert.deepEqual(dsImageSize(video), { width: 1920, height: 1080 });
+  const bitmap = { width: 1200, height: 900 } as unknown as CanvasImageSource;
+  assert.deepEqual(dsImageSize(bitmap), { width: 1200, height: 900 });
+  const svg = { width: { baseVal: { value: 50 } }, height: { baseVal: { value: 20 } } } as unknown as CanvasImageSource;
+  assert.deepEqual(dsImageSize(svg), { width: 50, height: 20 });
 });

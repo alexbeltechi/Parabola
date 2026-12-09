@@ -76,15 +76,37 @@ export function dsLiftLightness(colour: string, min: number): string {
   return `oklch(${min} ${Math.round(c * 10000) / 10000} ${Math.round(h * 100) / 100})`;
 }
 
-type Word = { text: string; loud: boolean };
+/** A run of a word's letters, plain or loud. */
+type Run = { text: string; loud: boolean };
+/** A word: what sits between spaces, its loud and plain runs side by side (`un*break*able`, `*Great*!`). */
+type Word = Run[];
 type Line = { words: Word[]; width: number };
+
+/**
+ * Words written `plain *loud*`, cut at the text's own spaces only: a word is the runs between two spaces, so
+ * emphasis that starts or ends inside a word (`*Great*!`) stays in it, with no space added.
+ */
+export function dsSocialWordRuns(text: string): Run[][] {
+  const words: Run[][] = [];
+  let word: Run[] = [];
+  for (const part of dsSocialSaid(text)) {
+    part.text.split(/(\s+)/).forEach((piece) => {
+      if (!piece) return;
+      if (/^\s+$/.test(piece)) {
+        if (word.length) words.push(word);
+        word = [];
+      } else word.push({ text: piece, loud: part.loud });
+    });
+  }
+  if (word.length) words.push(word);
+  return words;
+}
 
 /** Words to lines no wider than `max`, the lines then evened out as `text-wrap: balance` does. */
 function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): Line[] {
-  const words: Word[] = [];
-  for (const part of dsSocialSaid(text)) for (const w of part.text.split(/\s+/).filter(Boolean)) words.push({ text: w, loud: part.loud });
+  const words = dsSocialWordRuns(text);
   const space = ctx.measureText(" ").width;
-  const sizes = words.map((w) => ctx.measureText(w.text).width);
+  const sizes = words.map((w) => w.reduce((n, run) => n + ctx.measureText(run.text).width, 0));
   const fill = (limit: number): Line[] => {
     const lines: Line[] = [];
     let line: Line = { words: [], width: 0 };
@@ -111,12 +133,26 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): Line[] 
   return fill(hi);
 }
 
-async function loadPicture(src: string | CanvasImageSource): Promise<CanvasImageSource & { width: number; height: number }> {
-  if (typeof src !== "string") return src as CanvasImageSource & { width: number; height: number };
+/**
+ * A picture's own size, not the size it's shown at: an <img>'s natural size, a video's, an SVG image's, a
+ * bitmap's or a canvas's width and height. So a crop keeps the picture's proportions.
+ */
+export function dsImageSize(img: CanvasImageSource): { width: number; height: number } {
+  const any = img as unknown as Record<string, unknown>;
+  if (typeof any.naturalWidth === "number" && any.naturalWidth > 0) return { width: any.naturalWidth, height: any.naturalHeight as number };
+  if (typeof any.videoWidth === "number" && any.videoWidth > 0) return { width: any.videoWidth, height: any.videoHeight as number };
+  const side = (v: unknown) => (typeof v === "number" ? v : ((v as { baseVal?: { value?: number } })?.baseVal?.value ?? 0));
+  if (typeof any.displayWidth === "number") return { width: any.displayWidth, height: any.displayHeight as number }; // a VideoFrame
+  return { width: side(any.width), height: side(any.height) };
+}
+
+async function loadPicture(src: string | CanvasImageSource): Promise<{ img: CanvasImageSource; width: number; height: number }> {
+  if (typeof src !== "string") return { img: src, ...dsImageSize(src) };
   // Fetched as a file so the canvas isn't marked as holding another site's picture.
   const res = await fetch(src);
   if (!res.ok) throw new Error(`A picture didn't load (${res.status})`);
-  return createImageBitmap(await res.blob());
+  const bitmap = await createImageBitmap(await res.blob());
+  return { img: bitmap, width: bitmap.width, height: bitmap.height };
 }
 
 /** One slide on a canvas of its own, 1080 wide (times `scale`). */
@@ -159,10 +195,11 @@ export async function dsSocialSlideCanvas(options: DsSocialCanvasOptions): Promi
   ctx.fillStyle = picture ? "#000000" : grounds[ground].bg;
   ctx.fillRect(0, 0, W, H);
   if (picture) {
-    const img = await loadPicture(picture.src);
-    const k = Math.max(W / img.width, H / img.height);
-    const w = img.width * k;
-    const h = img.height * k;
+    const { img, width, height } = await loadPicture(picture.src);
+    if (!width || !height) throw new Error("A picture has no size yet (not loaded)");
+    const k = Math.max(W / width, H / height);
+    const w = width * k;
+    const h = height * k;
     const f = picture.focal ?? { x: 0.5, y: 0.5 };
     ctx.drawImage(img, (W - w) * f.x, (H - h) * f.y, w, h);
   }
@@ -196,9 +233,12 @@ export async function dsSocialSlideCanvas(options: DsSocialCanvasOptions): Promi
   const say = (line: Line, x: number, baseline: number, colour: string, loud: string) => {
     const space = ctx.measureText(" ").width;
     for (const word of line.words) {
-      ctx.fillStyle = two && word.loud ? loud : colour;
-      ctx.fillText(word.text, x, baseline);
-      x += ctx.measureText(word.text).width + space;
+      for (const run of word) {
+        ctx.fillStyle = two && run.loud ? loud : colour;
+        ctx.fillText(run.text, x, baseline);
+        x += ctx.measureText(run.text).width;
+      }
+      x += space;
     }
   };
   /** Where a line's baseline sits in its line box, as CSS puts it: the font's own height centred. */

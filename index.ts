@@ -289,5 +289,5 @@ export {
   type DsSocialTypeName,
 } from "./social";
 export { DsSocialSlide, type DsSocialPicture, type DsSocialSlideProps } from "./social-slide";
-export { dsCanvasFamily, dsLiftLightness, dsSocialSlideCanvas, dsSocialSlidePng, type DsSocialCanvasOptions } from "./social-canvas";
+export { dsCanvasFamily, dsImageSize, dsLiftLightness, dsSocialSlideCanvas, dsSocialWordRuns, dsSocialSlidePng, type DsSocialCanvasOptions } from "./social-canvas";
 export { DS_STARTING_POINTS, type DsStartingPoint } from "./starting-points";
