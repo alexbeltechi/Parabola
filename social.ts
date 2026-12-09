@@ -231,3 +231,99 @@ export function dsSocialWords(s: DsSocial): string[] {
   });
   return [...lines.filter(Boolean), ...FIXED];
 }
+
+/** A type size's name (DS_SOCIAL_TYPE). */
+export type DsSocialTypeName = keyof typeof DS_SOCIAL_TYPE;
+
+/** Where a slide's words sit between the top and bottom edge lines. */
+export type DsSocialPlace = "top" | "middle" | "bottom";
+
+/** A colour of the theme's a slide without a picture is drawn on: the page colour, the text colour, or the accent (the buttons'). */
+export type DsSocialGround = "page" | "ink" | "accent";
+
+/**
+ * How a block of words is set: in a box, with a band behind each line, straight on a picture (with or without a
+ * shadow), or on one of the theme's colours.
+ */
+export type DsSocialSet = "box" | "bands" | "plain" | "shadow" | "colour";
+
+/** What a slide says, and where it sits in its carousel: what one slide is drawn from. */
+export type DsSocialSlideContent = {
+  /** The slide has a picture under its words. */
+  picture?: boolean;
+  /** The words: a headline, and a line (or several, each its own box) under it, written `plain *loud*` for two-tone. */
+  headline?: string;
+  line?: string | string[];
+  /** The headline's size: h1 on a colour, h2 on a picture, unless said. */
+  headlineSize?: "display" | "h1" | "h2";
+  /**
+   * On a picture, under Mixed, a title sits straight on it (the default) and a sentence in a box. Say "sentence"
+   * when the headline is one.
+   */
+  headlineAs?: "title" | "sentence";
+  /** Where the words sit: on a picture at the bottom; on a colour at the top, or the middle when the style centres. */
+  anchor?: DsSocialPlace;
+  /** Its place in the carousel (from 0) and how many slides it has, for the signature. */
+  index: number;
+  count: number;
+};
+
+/** A block of words as a slide draws it. */
+export type DsSocialBlock = { role: "headline" | "line"; text: string; type: DsSocialTypeName; set: DsSocialSet };
+
+/** A slide's layout, the same for the page and the canvas: its size at 1080 wide, the edge, where its words sit and how each block is set. */
+export type DsSocialSlidePlan = {
+  width: number;
+  height: number;
+  edge: number;
+  anchor: DsSocialPlace;
+  blocks: DsSocialBlock[];
+  /** The slide carries the name on its bottom edge line. */
+  signed: boolean;
+};
+
+/** Whether a slide is signed, by its place in the carousel. */
+export const dsSocialSigned = (s: DsSocial, index: number, count: number): boolean =>
+  s.signature === "every" || (s.signature === "ends" && (index === 0 || index === count - 1));
+
+/** How words on a picture are set, by the style: a title (`statement`) or a sentence. */
+export function dsSocialSetOnPicture(s: DsSocial, statement: boolean): DsSocialSet {
+  if (s.text === "boxed") return "box";
+  if (s.text === "mixed") return statement ? "plain" : "box";
+  if (s.text === "wrapped") return "bands";
+  return s.text;
+}
+
+/** Words written `plain *loud*`, cut into their plain and loud parts (two-tone says the loud ones in Text secondary). */
+export function dsSocialSaid(text: string): { text: string; loud: boolean }[] {
+  return text
+    .split(/\*([^*]+)\*/)
+    .map((part, i) => ({ text: part.replace(/\*/g, ""), loud: i % 2 === 1 }))
+    .filter((part) => part.text);
+}
+
+/** One slide's layout by the style's rules: what both `DsSocialSlide` and the canvas draw. */
+export function dsSocialSlidePlan(s: DsSocial, content: DsSocialSlideContent): DsSocialSlidePlan {
+  const picture = Boolean(content.picture);
+  const blocks: DsSocialBlock[] = [];
+  const headline = content.headline?.trim();
+  if (headline) {
+    blocks.push({
+      role: "headline",
+      text: headline,
+      type: content.headlineSize ?? (picture ? "h2" : "h1"),
+      set: picture ? dsSocialSetOnPicture(s, content.headlineAs !== "sentence") : "colour",
+    });
+  }
+  const lines = (Array.isArray(content.line) ? content.line : [content.line ?? ""]).map((l) => l.trim()).filter(Boolean);
+  for (const text of lines) blocks.push({ role: "line", text, type: "p", set: picture ? dsSocialSetOnPicture(s, false) : "colour" });
+  return {
+    width: DS_SOCIAL_WIDTH,
+    height: DS_SOCIAL_FRAMES[s.frame],
+    edge: dsSocialEdge(s),
+    // On a colour, a statement starts at the top, or sits in the middle when the style centres; on a picture it sits low.
+    anchor: content.anchor ?? (picture ? "bottom" : s.align === "centre" ? "middle" : "top"),
+    blocks,
+    signed: dsSocialSigned(s, content.index, content.count),
+  };
+}

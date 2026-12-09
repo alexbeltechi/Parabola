@@ -275,6 +275,19 @@ export {
   DS_SOCIAL_WIDTH,
   dsSocialWords,
   parseDsSocial,
+  dsSocialSaid,
+  dsSocialSetOnPicture,
+  dsSocialSigned,
+  dsSocialSlidePlan,
   type DsSocial,
+  type DsSocialBlock,
+  type DsSocialGround,
+  type DsSocialPlace,
+  type DsSocialSet,
+  type DsSocialSlideContent,
+  type DsSocialSlidePlan,
+  type DsSocialTypeName,
 } from "./social";
+export { DsSocialSlide, type DsSocialPicture, type DsSocialSlideProps } from "./social-slide";
+export { dsCanvasFamily, dsLiftLightness, dsSocialSlideCanvas, dsSocialSlidePng, type DsSocialCanvasOptions } from "./social-canvas";
 export { DS_STARTING_POINTS, type DsStartingPoint } from "./starting-points";

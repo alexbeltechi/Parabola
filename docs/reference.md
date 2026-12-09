@@ -194,7 +194,8 @@ dice and Restore, and Restore all (any ⋮ menu) puts everything back.
 - **Social** (`social.ts`): post size (3:4, 1:1, 4:3), edge, text on
   pictures (Monochrome or Two-tone), corners, fonts, alignment and a
   signature, drawn as the board's carousel and reel and exported with the
-  rest.
+  rest. An app draws its own slides with `DsSocialSlide` (see "A carousel
+  slide" under "Using it").
 
 Themes are kept in a **library** (`DsThemeLibrary`): Classic (the default)
 and any added, one of them in use. A style's weight snaps to the nearest one its family's
@@ -389,6 +390,42 @@ changing an accent reaches everything that wears it.
 
 A project can enforce this with a lint rule that flags raw palette classes
 (Darmio, the CMS built on Parabola, does).
+
+### A carousel slide
+
+`DsSocialSlide` draws one slide by the theme's Social rules (`social.ts`):
+any picture, any words, the frame, edge, text on pictures (boxes, bands with
+rounded joins, straight on it, a shadow), two-tone `*emphasis*`, corners,
+fonts, alignment and the signature. The Theme board's carousel is drawn from
+it, so an app's slides look like the board's.
+
+```tsx
+<DsSocialSlide
+  picture={{ src, alt, focal: { x: 0.5, y: 0.3 } }} // or none, on `ground`: "page" | "ink" | "accent"
+  headline="The hard part isn't *what AI can do.*"
+  line="And which ones have to stay mine." // or several: ["…", "…"]
+  index={0}
+  count={5}
+  name="Ilo Odena" // what the slide is signed with
+  social={theme.social} // or left out: the provider's theme in use
+/>
+```
+
+`headlineSize` (`display`, `h1`, `h2`), `headlineAs` (`title` or `sentence`:
+under Mixed, a title sits straight on a picture, a sentence in a box) and
+`anchor` (`top`, `middle`, `bottom`) change the defaults. The layout it
+follows is `dsSocialSlidePlan`, plain data.
+
+For a file to post, `dsSocialSlidePng` (or `dsSocialSlideCanvas`) draws the
+same slide from the same plan on a canvas, 1080 wide, in the browser: it
+takes the theme and `mode: "light" | "dark"`, never the page's mode, and a
+picture's address or a loaded image. `dsZip` takes bytes as well as text, so
+a carousel's PNGs and its caption go out as one file:
+
+```ts
+const png = await dsSocialSlidePng({ theme, mode: "light", picture: { src }, headline, index, count, name });
+dsZip({ "01.png": new Uint8Array(await png.arrayBuffer()), "caption.txt": caption });
+```
 
 ## The component contract
 
