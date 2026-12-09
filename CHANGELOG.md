@@ -6,6 +6,25 @@ files a change touches when a project is likely to have edited them.
 
 ## Unreleased
 
+A minor version (0.8.0): new parts, nothing taken away.
+
+- Added: `DsSocialSlide`, one carousel slide by the theme's Social rules,
+  with any picture (`src`, `alt`, a `focal` point) and any words (a
+  headline, a line or several), its place in the carousel and the name it's
+  signed with. The Theme board's carousel is now drawn from it, with no
+  change to how it looks, so an app's slides (Darmio's carousels) and the
+  board's are one part. New file `social-slide.tsx`; touches
+  `showcase/social-preview.tsx`, whose frame, text-on-picture and signature
+  pieces moved there.
+- Added: `dsSocialSlidePlan` (`social.ts`), a slide's layout as plain data
+  (size, edge, where the words sit, how each block is set, signed or not),
+  with `dsSocialSigned`, `dsSocialSetOnPicture` and `dsSocialSaid`.
+- Added: `dsSocialSlidePng` and `dsSocialSlideCanvas` (`social-canvas.ts`):
+  the same slide drawn on a canvas from the same plan, 1080 wide, for a PNG
+  to post. Light or dark is said, not read from the page.
+- Added: `dsZip` takes bytes (`Uint8Array`) as well as text, so PNGs can go
+  in a zip. Touches `zip.ts`.
+
 ## 0.7.0 — 2026-11-26
 
 - Added: a theme as a link (`theme-link.ts`, `dsThemeLink`,

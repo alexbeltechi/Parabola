@@ -1,6 +1,7 @@
 /**
- * A .zip of a few text files, stored without compression: enough for a
- * brand kit to download as one file, with no dependency. Browser or Node.
+ * A .zip of a few files, stored without compression: enough for a brand kit
+ * or a carousel's PNGs to download as one file, with no dependency. Browser
+ * or Node.
  */
 
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
@@ -15,15 +16,18 @@ function crc32(bytes: Uint8Array): number {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-/** `files` by path inside the zip (`kit/README.md`); returns the zip's bytes. */
-export function dsZip(files: Record<string, string>): Uint8Array<ArrayBuffer> {
+/**
+ * `files` by path inside the zip (`kit/README.md`), each text or bytes (a PNG: `new Uint8Array(await
+ * blob.arrayBuffer())`); returns the zip's bytes.
+ */
+export function dsZip(files: Record<string, string | Uint8Array>): Uint8Array<ArrayBuffer> {
   const encoder = new TextEncoder();
   const local: Uint8Array[] = [];
   const central: Uint8Array[] = [];
   let offset = 0;
-  for (const [path, text] of Object.entries(files)) {
+  for (const [path, content] of Object.entries(files)) {
     const name = encoder.encode(path);
-    const data = encoder.encode(text);
+    const data = typeof content === "string" ? encoder.encode(content) : content;
     const crc = crc32(data);
     const header = new DataView(new ArrayBuffer(30));
     header.setUint32(0, 0x04034b50, true);
