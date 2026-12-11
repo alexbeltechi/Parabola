@@ -6,6 +6,9 @@ files a change touches when a project is likely to have edited them.
 
 ## Unreleased
 
+- Changed: a one-line field (DsInput, DsSearch) fades text that runs past its box at the right edge
+  instead of cutting it: the placeholder always, typed text while the field isn't focused.
+
 ## 0.7.0 — 2026-11-26
 
 - Added: a theme as a link (`theme-link.ts`, `dsThemeLink`,

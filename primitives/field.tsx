@@ -68,6 +68,13 @@ export const DS_FIELD_BARE_CLASS = "flex w-full items-center gap-2 text-p text-d
 export const DS_FIELD_INPUT_CLASS =
   "min-w-0 flex-1 bg-transparent outline-none placeholder:text-ds-fg-subtle disabled:cursor-not-allowed [&::-webkit-search-cancel-button]:appearance-none";
 
+/**
+ * A one-line field's text that runs past its box fades out at the right edge instead of being cut:
+ * the placeholder always, typed text while the field isn't being typed in (typing scrolls it to the caret).
+ */
+export const DS_FIELD_FADE_CLASS =
+  "[&:is(:placeholder-shown,:not(:focus))]:[mask-image:linear-gradient(to_right,#000_calc(100%-32px),transparent)]";
+
 /** The clear (ⓧ) button inside a field: 20px, taking clicks across 24px. */
 export const DS_FIELD_CLEAR_CLASS =
   "relative -mr-1 size-5 items-center justify-center rounded-ds-control text-ds-fg transition-opacity ds-focus after:absolute after:-inset-0.5 hover:opacity-70";
@@ -199,7 +206,7 @@ export function DsInput({ ref, ...fieldProps }: DsInputProps) {
       {IconLeft && <IconLeft aria-hidden />}
       <input
         ref={setRef}
-        className={DS_FIELD_INPUT_CLASS}
+        className={cn(DS_FIELD_INPUT_CLASS, DS_FIELD_FADE_CLASS)}
         aria-invalid={invalid || undefined}
         onChange={(e) => {
           if (!controlled) setUncontrolledHasValue(e.target.value !== "");
