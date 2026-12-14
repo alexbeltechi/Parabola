@@ -1154,7 +1154,6 @@ const TASTE_ICONS: Record<string, LucideIcon> = {
   futurist: Orbit,
   swiss: Grid3x3,
   elegant: Feather,
-  timeless: Feather,
   funky: Disc3,
   quirky: Shapes,
   // Buttons' rail.
@@ -2252,7 +2251,7 @@ export function ThemeSection() {
             onTheme={setTheme}
             apply={(id, t) => {
               const look = dsButtonLookAt(id, t.character.mood);
-              // The style's own way with buttons stays with any kind: square (Timeless), labels in capitals.
+              // The style's own way with buttons stays with any kind: square (Editorial), labels in capitals.
               const taste = DS_TASTES.find((x) => x.id === t.character.tastes[0]);
               const own = dsButtonLookStyle(id);
               const caps = t.buttons?.caps ?? false;

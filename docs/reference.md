@@ -132,7 +132,7 @@ Typography, Buttons, Fields, Navigation, Social and Icons; each has its own
 dice and Restore, and Restore all (any ⋮ menu) puts everything back.
 
 - **Theme**: one rail. The styles first (`DS_TASTES` filtered in
-  `showcase/theme-look.ts`: Classic, Minimal, Timeless, Tech, Natural), each
+  `showcase/theme-look.ts`: Classic, Minimal, Editorial, Tech, Natural), each
   a whole look (a palette, a kind of type and a kind of button, from
   `taste.ts`); then the themes you kept; then Custom, shown only while
   something has changed (+ keeps it, Delete puts the style back). Every chip
@@ -145,7 +145,7 @@ dice and Restore, and Restore all (any ⋮ menu) puts everything back.
   a look by moving dials.
 - **Palettes, kinds of type, kinds of button** (`taste.ts`): `DS_PALETTES`
   (Paper, Black and white, Earthy, Pastel, Neon), `DS_TYPE_STYLES` (Classic,
-  Swiss, Elegant, Timeless, Humanist, Funky, Quirky, Retro, Futurist) and
+  Swiss, Elegant, Editorial, Humanist, Funky, Quirky, Retro, Futurist) and
   `DS_BUTTON_LOOKS` (Product, Soft, Sharp, Outline, Text, Tactile, Chunky),
   the chips on the Colour, Typography and Buttons rails.
 - **Colours** (`colours.ts`, `DsThemeColours`), seven, named for what they

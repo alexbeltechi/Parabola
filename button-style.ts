@@ -47,7 +47,7 @@ export type DsButtonStyle = {
   shadowAngle: number;
   /**
    * Labels in small spaced capitals, in Parabola's sans whatever the text is set in: every button, nav item and
-   * pill, as a printed guide sets its labels (Timeless). Off by default.
+   * pill, as a printed guide sets its labels (Editorial). Off by default.
    */
   caps: boolean;
   /**

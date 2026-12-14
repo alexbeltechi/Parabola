@@ -6,7 +6,7 @@
  * fade (the page blurring away beneath it; the default), or the page colour
  * alone, which hides what scrolls past. A third style, centred, is a bar
  * across the full width with the name in the middle and the links either
- * side, as a printed guide's masthead (Timeless). Any of them can have a
+ * side, as a printed guide's masthead (Editorial). Any of them can have a
  * line under it (`line`), the borders' 1px rule.
  */
 export const DS_NAV_STYLES = [

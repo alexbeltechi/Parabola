@@ -441,7 +441,7 @@ export function dsThemeWithMood(theme: DsThemeConfig, mood: number): DsThemeConf
   const { colour, type, buttons } = c.scoped;
   const taste = DS_TASTES.find((t) => t.id === c.tastes[0]);
   const look0 = buttons ? dsButtonLookAt(buttons, mood) : null;
-  // A square style (Timeless) stays square at any mood.
+  // A square style (Editorial) stays square at any mood.
   const look = look0 && taste?.square ? { ...look0, roundness: 0 } : look0;
   const saturation = Math.round(Math.min(1, (c.colour * dsMoodSaturation(mood)) / dsMoodSaturation(c.mood)) * 100) / 100;
   const character = { ...c, mood, ...(look ?? dsMoodDials(mood)), ...(colour ? { colour: saturation } : {}) };

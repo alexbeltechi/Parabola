@@ -3,7 +3,7 @@
  * its aesthetics and its personality.
  *
  * - **Style**, the aesthetics: one rail, one pick, as tabs are, never none
- *   (Classic, Minimal, Timeless, Tech, Natural, Retro, Sport; `DS_TASTES`).
+ *   (Classic, Minimal, Editorial, Tech, Natural, Retro, Sport; `DS_TASTES`).
  *   A style chooses a chip on each section's rail: a palette in Colour
  *   (`DS_PALETTES`), a kind of type in Typography (`DS_TYPE_STYLES`), a kind
  *   of button in Buttons (`DS_BUTTON_LOOKS`). Its first pick of each is its
@@ -22,7 +22,7 @@
  * Fashion became Elegant, which Luxury and Sci-fi were too close to: Luxury
  * went into it, Sci-fi into Tech. Default and Editorial became Classic.
  * Gradients stay off every style; Tactile is there to pick by hand.
- * Elegant became Timeless in 0.8.0: a printed property guide's look, a
+ * Elegant became Editorial in 0.8.0: a printed property guide's look, a
  * serif for everything read, small spaced capitals for every label, square
  * corners and outlined boxes for buttons.)
  *
@@ -116,7 +116,7 @@ export const DS_TYPE_STYLES: readonly { id: string; label: string; fonts: readon
       pair("Shrikhand", "", "Geist", AXES),
     ],
   },
-  // Swiss: the grotesques of the International style, set tight. (Was Startup; Editorial, too near Classic, went.)
+  // Swiss: the grotesques of the International style, set tight. (Was Startup.)
   {
     id: "swiss",
     label: "Swiss",
@@ -137,11 +137,11 @@ export const DS_TYPE_STYLES: readonly { id: string; label: string; fonts: readon
       pair("Cinzel Decorative", ":wght@400;700", "Jost", AXES),
     ],
   },
-  // Timeless: one serif for headlines and text alike, as a printed guide is set; labels are capitals in the sans
+  // Editorial: one serif for headlines and text alike, as a printed guide is set; labels are capitals in the sans
   // (the Box button). Parabola's own serif at Balanced, Garamonds either side.
   {
-    id: "timeless",
-    label: "Timeless",
+    id: "editorial",
+    label: "Editorial",
     fonts: [
       pair("EB Garamond", AXES, "EB Garamond", AXES),
       pair("Geist Serif", "", "Geist Serif", ""),
@@ -216,7 +216,7 @@ export const DS_BUTTON_LOOKS: readonly { id: string; label: string; roundness: R
   { id: "soft", label: "Soft", roundness: [1, 1], depth: [0, 0] },
   { id: "sharp", label: "Sharp", roundness: [0, 0.1], depth: [0, 0] },
   { id: "outline", label: "Outline", roundness: [0, 1], depth: [0, 0], style: { fill: "none", outline: true, outlineWidth: 1 } },
-  // Timeless's: a square outlined box, its label in small spaced capitals (so are nav items and pills).
+  // Editorial's: a square outlined box, its label in small spaced capitals (so are nav items and pills).
   { id: "box", label: "Box", roundness: [0, 0], depth: [0, 0], style: { fill: "none", outline: true, outlineWidth: 1, caps: true } },
   // Plain words: no box, no padding, no selected fill; a faint underline on hover (button-style.ts `plain`).
   { id: "text", label: "Text", roundness: [0, 0], depth: [0, 0], style: { fill: "none", plain: true } },
@@ -280,6 +280,8 @@ export const DS_TASTES: DsTaste[] = [
     palettes: ["classic", "earthy"],
     types: ["classic"],
     buttons: ["soft", "product"],
+    // A white page; the paper is the cards' and panels' colour.
+    surface: "#F4F1EE",
     people: "initials",
     story: "boxed",
     voice: { tone: "considered", rule: "A point of view, argued: essay-like, specific, unhurried." },
@@ -292,19 +294,20 @@ export const DS_TASTES: DsTaste[] = [
     palettes: ["classic", "neutral"],
     types: ["swiss"],
     buttons: ["sharp", "outline"],
+    surface: "#F4F1EE",
     people: "initials",
     story: "boxed",
     voice: { tone: "calm", rule: "As few words as it takes; let the space speak." },
   },
   {
-    id: "timeless",
-    label: "Timeless",
+    id: "editorial",
+    label: "Editorial",
     ink: [1, 1],
     // A printed guide, as The Optimist is: a white page with paper-coloured cards and panels, black type, one serif
     // throughout, labels in small spaced capitals, text buttons, and a solid nav across the top with the name in the
     // middle and a line under it. (Was Elegant; the Elegant kind of type is still on Typography's rail.)
     palettes: ["neutral", "classic"],
-    types: ["timeless", "elegant"],
+    types: ["editorial", "elegant"],
     buttons: ["text", "box", "sharp"],
     nav: { style: "centred", surface: "solid", line: true },
     surface: "#F4F1EE",
@@ -461,10 +464,14 @@ export function dsPaletteDraw(
   id: string,
   current: DsCharacter,
   mood = current.mood,
-  first = false
+  first = false,
+  // A style with a surface of its own (Classic, Minimal, Editorial) sits on Parabola's white page, its palette's light
+  // background giving way to that surface (a dark one stays): Paper's off-white is the cards' colour, not the page's.
+  onWhite = !!styleOf(current.tastes)?.surface
 ): { character: Pick<DsCharacter, "hue" | "colour" | "brightness" | "warmth" | "contrast">; button: string | null } {
   const palette = DS_PALETTES.find((p) => p.id === id) ?? DS_PALETTES[0];
-  const background = first ? palette.backgrounds[0] : pick(palette.backgrounds);
+  const drawnBackground = first ? palette.backgrounds[0] : pick(palette.backgrounds);
+  const background = onWhite && drawnBackground && dsHexToHsl(drawnBackground)[2] > 0.5 ? null : drawnBackground;
   const hsl = background ? dsHexToHsl(background) : null;
   const character = {
     hue: hsl && hsl[1] > 0 ? Math.round(hsl[0]) : current.hue,
@@ -494,7 +501,7 @@ export function dsShuffleTaste(ids: string[], current: DsCharacter, how: "first"
   const colour = wide && Math.random() < 0.5 ? pick(DS_PALETTES).id : choose(style.palettes);
   const type = wide && Math.random() < 0.5 ? pick(DS_TYPE_STYLES).id : choose(style.types);
   const buttons = choose(style.buttons);
-  const drawn = dsPaletteDraw(colour, current, mood, first);
+  const drawn = dsPaletteDraw(colour, current, mood, first, !!style.surface);
   return {
     character: {
       ...current,

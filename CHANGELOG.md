@@ -6,6 +6,10 @@ files a change touches when a project is likely to have edited them.
 
 ## Unreleased
 
+- Changed: **Classic** and **Minimal** sit on a white page, as Editorial does, with Paper's off-white as their
+  cards' and panels' colour (`#F4F1EE`). A style with a surface of its own puts its palette's light background
+  there instead of on the page (a dark one stays). Parabola's own look, Classic, is white too
+  (`DS_DEFAULT_CHARACTER` colour 0, brightness 1). `taste.ts`, `character.ts`.
 - Changed: the **Text** kind of button is plain text now (`DsButtonStyle.plain`): no box, no padding, no fill
   when selected or pressed, so it lines up with the words around it and every one looks the same; on hover a
   faint 1px underline as long as the words. Nav items too. And **Pills as text** (`plainPills`): a pill's words
@@ -18,11 +22,12 @@ files a change touches when a project is likely to have edited them.
 - Added: a style can set its own nav, its cards' colour, square buttons and labels in capitals (`DsTaste`'s
   `nav`, `surface`, `square`, `caps`). Picking a style now sets the nav too (Parabola's floating one for the
   styles that set none).
-- Changed: the Elegant style is **Timeless**, with a new look: a white page, black type, one serif for
+- Changed: the Elegant style is **Editorial**, with a new look: a white page, black type, one serif for
   headlines and text alike (Geist Serif at Balanced, Garamonds either side), square corners, and the new
-  **Box** button: a 1px outlined box whose label is small spaced capitals. Timeless starts on Text buttons in
+  **Box** button: a 1px outlined box whose label is small spaced capitals. Editorial starts on Text buttons in
   capitals, pills as text, a solid white Centred nav with a line under it, and paper-coloured cards (`#F4F1EE`). A theme saved as Elegant
-  (or Fashion, Luxury) reads as Timeless. The Elegant kind of type stays on Typography's rail.
+  (or Fashion, Luxury, Timeless) reads as Editorial; one saved as the old Editorial (folded into Classic on
+  2026-11-20) now reads as this one. The Elegant kind of type stays on Typography's rail.
   `taste.ts`, `character.ts`, `showcase/theme-look.ts`.
 - Added: `caps` on a theme's buttons (`DsButtonStyle`, "Labels in capitals" on the Theme page): every
   button, nav item and pill is set in small spaced capitals in Geist Sans, whatever the text font is.
