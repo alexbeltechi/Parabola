@@ -32,6 +32,7 @@
  * maker asks for is dials and overrides on their theme, not a new style.
  */
 import { DS_DEFAULT_BUTTON_STYLE, type DsButtonStyle } from "./button-style";
+import { DS_DEFAULT_NAV_STYLE, type DsNavStyle } from "./nav-style";
 import { dsCharacterBase, type DsCharacter, type DsFontPair } from "./character";
 import { dsContrast, dsHexToHsl } from "./colours";
 
@@ -257,6 +258,14 @@ export type DsTaste = {
    * rule of voice, for the brand's statement and for an agent writing in it.
    */
   voice: { tone: DsTone; rule: string };
+  /** Its own nav, where it has one (nav-style.ts). */
+  nav?: DsNavStyle;
+  /** Its cards' and panels' colour in light, where it sets one. */
+  surface?: string;
+  /** Its buttons square, whatever their kind's roundness. */
+  square?: boolean;
+  /** Its labels in small spaced capitals (`DsButtonStyle.caps`). */
+  caps?: boolean;
 };
 
 export const DS_TASTES: DsTaste[] = [
@@ -288,11 +297,16 @@ export const DS_TASTES: DsTaste[] = [
     id: "timeless",
     label: "Timeless",
     ink: [1, 1],
-    // A printed guide: a white page (or paper), black type, one serif throughout, labels in small spaced capitals,
-    // square outlined boxes. (Was Elegant; the Elegant kind of type is still on Typography's rail.)
+    // A printed guide, as The Optimist is: a white page with paper-coloured cards and panels, black type, one serif
+    // throughout, labels in small spaced capitals, text buttons, and a solid nav across the top with the name in the
+    // middle and a line under it. (Was Elegant; the Elegant kind of type is still on Typography's rail.)
     palettes: ["neutral", "classic"],
     types: ["timeless", "elegant"],
-    buttons: ["box", "sharp"],
+    buttons: ["text", "box", "sharp"],
+    nav: { style: "centred", surface: "solid", line: true },
+    surface: "#F4F1EE",
+    square: true,
+    caps: true,
     people: "photo",
     story: "plain",
     voice: { tone: "elegant", rule: "Few words, chosen slowly; never a hard sell." },
@@ -362,7 +376,16 @@ const personality = (mood: number) => [...PERSONALITY].reverse().find((p) => moo
  * Parabola's), the button colour (null: the text's) and the buttons' own
  * look where the kind has one (null: from the depth).
  */
-export type DsTasteDraw = { character: DsCharacter; fonts: DsFontPair | null; button: string | null; buttonStyle: DsButtonStyle | null };
+export type DsTasteDraw = {
+  character: DsCharacter;
+  fonts: DsFontPair | null;
+  button: string | null;
+  buttonStyle: DsButtonStyle | null;
+  /** The site's nav the style wears (Parabola's floating one when it sets none). */
+  nav: DsNavStyle;
+  /** The cards' and panels' colour in light (null: a shade of the page). */
+  surface: string | null;
+};
 
 const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)];
 const between = ([lo, hi]: Range) => Math.round((lo + Math.random() * (hi - lo)) * 100) / 100;
@@ -473,6 +496,7 @@ export function dsShuffleTaste(ids: string[], current: DsCharacter, how: "first"
       ...current,
       ...drawn.character,
       ...dsButtonLookAt(buttons, mood),
+      ...(style.square ? { roundness: 0 } : {}),
       ink: first ? along(style.ink, 0.5) : between(style.ink),
       tastes: [style.id],
       scoped: { colour, type, buttons },
@@ -480,7 +504,9 @@ export function dsShuffleTaste(ids: string[], current: DsCharacter, how: "first"
     },
     fonts: dsTypeStyleFonts(type, mood),
     button: drawn.button,
-    buttonStyle: dsButtonLookStyle(buttons),
+    buttonStyle: style.caps ? { ...(dsButtonLookStyle(buttons) ?? DS_DEFAULT_BUTTON_STYLE), caps: true } : dsButtonLookStyle(buttons),
+    nav: style.nav ?? DS_DEFAULT_NAV_STYLE,
+    surface: style.surface ?? null,
   };
 }
 

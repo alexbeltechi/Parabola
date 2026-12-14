@@ -34,15 +34,21 @@ const SURFACES: Record<DsTopBarSurface, string> = {
 export function DsTopBar({
   surface = "blur",
   column,
+  line = false,
   className,
   children,
   ...props
-}: React.ComponentProps<"header"> & { surface?: DsTopBarSurface; column?: number }) {
+}: React.ComponentProps<"header"> & {
+  surface?: DsTopBarSurface;
+  column?: number;
+  /** A 1px rule under the bar in the borders' colour (`theme.nav.line`). */
+  line?: boolean;
+}) {
   return (
     <header
       data-slot="ds-top-bar"
       data-surface={surface}
-      className={cn("sticky top-0 z-20 flex flex-col", SURFACES[surface], className)}
+      className={cn("sticky top-0 z-20 flex flex-col", SURFACES[surface], line && "border-b border-ds-border", className)}
       {...props}
     >
       {column ? (

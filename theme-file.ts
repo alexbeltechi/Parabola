@@ -32,7 +32,7 @@ const STYLE_KEYS = ["label", "family", "weight", "size", "lineHeight"] as const;
 const CUSTOM_FONT_KEYS = ["id", "label", "google"] as const;
 const BUTTON_KEYS = ["fill", "contrast", "outline", "outlineWidth", "outlineOpacity", "shadow", "shadowAngle", "caps"] as const;
 const FIELD_KEYS = ["outline", "outlineWidth", "outlineOpacity"] as const;
-const NAV_KEYS = ["style", "surface"] as const;
+const NAV_KEYS = ["style", "surface", "line"] as const;
 const CHARACTER_KEYS = ["tastes", "scoped", "mood", ...DS_CHARACTER_DIALS.map((d) => d.id)] as const;
 const THEME_KEYS = [
   "character",
@@ -260,6 +260,7 @@ function checkTheme(theme: Obj, errors: string[]) {
       if (surface !== undefined && !DS_THEME_FILE_CONTRACT.navSurfaces.some((s) => s === surface)) {
         errors.push(`theme.nav.surface: must be one of ${list(DS_THEME_FILE_CONTRACT.navSurfaces)}`);
       }
+      if (theme.nav.line !== undefined && typeof theme.nav.line !== "boolean") errors.push("theme.nav.line: must be true or false");
     }
   }
 

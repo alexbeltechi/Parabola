@@ -29,7 +29,7 @@ import {
   type DsCustomFont,
   type DsFont,
 } from "./fonts";
-import { dsButtonLookAt, dsButtonLookStyle, dsMoodSaturation, dsPaletteButton, dsTypeStyleFonts } from "./taste";
+import { DS_TASTES, dsButtonLookAt, dsButtonLookStyle, dsMoodSaturation, dsPaletteButton, dsTypeStyleFonts } from "./taste";
 import { DS_RADII, DS_RADIUS_MAX, DS_RADIUS_TOKENS, dsRadiusPx, type DsRadius } from "./radius";
 import {
   DS_DEFAULT_CHARACTER,
@@ -439,13 +439,25 @@ export function parseDsThemeConfig(value: unknown): DsThemeConfig {
 export function dsThemeWithMood(theme: DsThemeConfig, mood: number): DsThemeConfig {
   const c = theme.character;
   const { colour, type, buttons } = c.scoped;
-  const look = buttons ? dsButtonLookAt(buttons, mood) : null;
+  const taste = DS_TASTES.find((t) => t.id === c.tastes[0]);
+  const look0 = buttons ? dsButtonLookAt(buttons, mood) : null;
+  // A square style (Timeless) stays square at any mood.
+  const look = look0 && taste?.square ? { ...look0, roundness: 0 } : look0;
   const saturation = Math.round(Math.min(1, (c.colour * dsMoodSaturation(mood)) / dsMoodSaturation(c.mood)) * 100) / 100;
   const character = { ...c, mood, ...(look ?? dsMoodDials(mood)), ...(colour ? { colour: saturation } : {}) };
   const colours = colour ? { ...theme.colours, accent: { light: dsPaletteButton(colour, character, mood), dark: null } } : theme.colours;
   // An outline or text button keeps its own look; any other's comes from the depth.
   return dsThemeWithFonts(
-    { ...theme, character, colours, buttons: dsButtonLookStyle(buttons) ?? theme.buttons },
+    {
+      ...theme,
+      character,
+      colours,
+      // Labels in capitals are their own setting: a kind of button's look keeps them.
+      buttons: (() => {
+        const own = dsButtonLookStyle(buttons);
+        return own ? { ...own, caps: theme.buttons?.caps ?? false } : theme.buttons;
+      })(),
+    },
     type ? dsTypeStyleFonts(type, mood) : dsMoodFonts(mood)
   );
 }

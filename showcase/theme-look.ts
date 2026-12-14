@@ -23,10 +23,15 @@ export function withStyle(t: DsThemeConfig, id: string): DsThemeConfig {
     {
       ...t,
       character: drawn.character,
-      colours: { ...DS_DEFAULT_COLOURS, accent: { light: drawn.button, dark: null } },
+      colours: {
+        ...DS_DEFAULT_COLOURS,
+        accent: { light: drawn.button, dark: null },
+        surface: { light: drawn.surface, dark: null },
+      },
       radius: null,
       pillRadius: null,
       buttons: drawn.buttonStyle,
+      nav: drawn.nav,
     },
     drawn.fonts,
   );

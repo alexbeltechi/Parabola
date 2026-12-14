@@ -837,6 +837,25 @@ function dsSocialWords(s) {
 // spacing.ts
 var DS_SPACES = [4, 8, 16, 20, 32, 40, 80, 160];
 
+// nav-style.ts
+var DS_NAV_STYLES = [
+  { id: "floating", label: "Floating" },
+  { id: "bar", label: "Bar" },
+  { id: "centred", label: "Centred" }
+];
+var DS_NAV_SURFACES = [
+  { id: "transparent", label: "None" },
+  { id: "blur", label: "Blur" },
+  { id: "solid", label: "Solid" }
+];
+var DS_DEFAULT_NAV_STYLE = { style: "floating", surface: "blur", line: false };
+function parseDsNavStyle(value) {
+  const raw = value && typeof value === "object" ? value : {};
+  const style = DS_NAV_STYLES.find((s) => s.id === raw.style)?.id ?? DS_DEFAULT_NAV_STYLE.style;
+  const surface = DS_NAV_SURFACES.find((s) => s.id === raw.surface)?.id ?? DS_DEFAULT_NAV_STYLE.surface;
+  return { style, surface, line: raw.line === true };
+}
+
 // taste.ts
 var pair2 = (heading, headingAxes, body, bodyAxes) => ({
   heading: { label: heading, google: `${heading.replace(/ /g, "+")}${headingAxes}` },
@@ -999,11 +1018,16 @@ var DS_TASTES = [
     id: "timeless",
     label: "Timeless",
     ink: [1, 1],
-    // A printed guide: a white page (or paper), black type, one serif throughout, labels in small spaced capitals,
-    // square outlined boxes. (Was Elegant; the Elegant kind of type is still on Typography's rail.)
+    // A printed guide, as The Optimist is: a white page with paper-coloured cards and panels, black type, one serif
+    // throughout, labels in small spaced capitals, text buttons, and a solid nav across the top with the name in the
+    // middle and a line under it. (Was Elegant; the Elegant kind of type is still on Typography's rail.)
     palettes: ["neutral", "classic"],
     types: ["timeless", "elegant"],
-    buttons: ["box", "sharp"],
+    buttons: ["text", "box", "sharp"],
+    nav: { style: "centred", surface: "solid", line: true },
+    surface: "#F4F1EE",
+    square: true,
+    caps: true,
     people: "photo",
     story: "plain",
     voice: { tone: "elegant", rule: "Few words, chosen slowly; never a hard sell." }
@@ -1181,24 +1205,6 @@ function dsRadiusPx(radius) {
     return { sm: Math.round(px2 / 4), control: Math.round(px2 / 2), md: Math.round(px2 * 3 / 4), lg: px2, pill: px2 };
   }
   return (DS_RADII.find((r) => r.id === radius) ?? DS_RADII[DS_RADII.length - 1]).px;
-}
-
-// nav-style.ts
-var DS_NAV_STYLES = [
-  { id: "floating", label: "Floating" },
-  { id: "bar", label: "Bar" }
-];
-var DS_NAV_SURFACES = [
-  { id: "transparent", label: "None" },
-  { id: "blur", label: "Blur" },
-  { id: "solid", label: "Solid" }
-];
-var DS_DEFAULT_NAV_STYLE = { style: "floating", surface: "blur" };
-function parseDsNavStyle(value) {
-  const raw = value && typeof value === "object" ? value : {};
-  const style = DS_NAV_STYLES.find((s) => s.id === raw.style)?.id ?? DS_DEFAULT_NAV_STYLE.style;
-  const surface = DS_NAV_SURFACES.find((s) => s.id === raw.surface)?.id ?? DS_DEFAULT_NAV_STYLE.surface;
-  return { style, surface };
 }
 
 // theme.ts
@@ -1789,7 +1795,7 @@ var STYLE_KEYS = ["label", "family", "weight", "size", "lineHeight"];
 var CUSTOM_FONT_KEYS = ["id", "label", "google"];
 var BUTTON_KEYS = ["fill", "contrast", "outline", "outlineWidth", "outlineOpacity", "shadow", "shadowAngle", "caps"];
 var FIELD_KEYS = ["outline", "outlineWidth", "outlineOpacity"];
-var NAV_KEYS = ["style", "surface"];
+var NAV_KEYS = ["style", "surface", "line"];
 var CHARACTER_KEYS = ["tastes", "scoped", "mood", ...DS_CHARACTER_DIALS.map((d) => d.id)];
 var THEME_KEYS = [
   "character",
@@ -1993,6 +1999,7 @@ function checkTheme(theme, errors) {
       if (surface !== void 0 && !DS_THEME_FILE_CONTRACT.navSurfaces.some((s) => s === surface)) {
         errors.push(`theme.nav.surface: must be one of ${list(DS_THEME_FILE_CONTRACT.navSurfaces)}`);
       }
+      if (theme.nav.line !== void 0 && typeof theme.nav.line !== "boolean") errors.push("theme.nav.line: must be true or false");
     }
   }
   for (const key of ["composition", "brief", "social"]) {

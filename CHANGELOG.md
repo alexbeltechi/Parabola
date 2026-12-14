@@ -6,9 +6,16 @@ files a change touches when a project is likely to have edited them.
 
 ## Unreleased
 
+- Added: a third nav style, **Centred** (`theme.nav.style: "centred"`): a bar across the whole width, the name in
+  the middle, the links either side. And a **line under** any nav (`theme.nav.line`, `DsTopBar`'s `line`), the
+  borders' 1px rule. `nav-style.ts`, `primitives/top-bar.tsx`, `theme-file.ts`.
+- Added: a style can set its own nav, its cards' colour, square buttons and labels in capitals (`DsTaste`'s
+  `nav`, `surface`, `square`, `caps`). Picking a style now sets the nav too (Parabola's floating one for the
+  styles that set none).
 - Changed: the Elegant style is **Timeless**, with a new look: a white page, black type, one serif for
   headlines and text alike (Geist Serif at Balanced, Garamonds either side), square corners, and the new
-  **Box** button: a 1px outlined box whose label is small spaced capitals. A theme saved as Elegant
+  **Box** button: a 1px outlined box whose label is small spaced capitals. Timeless starts on Text buttons in
+  capitals, a solid white Centred nav with a line under it, and paper-coloured cards (`#F4F1EE`). A theme saved as Elegant
   (or Fashion, Luxury) reads as Timeless. The Elegant kind of type stays on Typography's rail.
   `taste.ts`, `character.ts`, `showcase/theme-look.ts`.
 - Added: `caps` on a theme's buttons (`DsButtonStyle`, "Labels in capitals" on the Theme page): every
