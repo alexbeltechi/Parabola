@@ -6,6 +6,45 @@ files a change touches when a project is likely to have edited them.
 
 ## Unreleased
 
+## 0.8.0 — 2026-12-14
+
+- Changed: **Classic** and **Minimal** sit on a white page, as Editorial does, with Paper's off-white as their
+  cards' and panels' colour (`#F4F1EE`). A style with a surface of its own puts its palette's light background
+  there instead of on the page (a dark one stays). Parabola's own look, Classic, is white too
+  (`DS_DEFAULT_CHARACTER` colour 0, brightness 1). `taste.ts`, `character.ts`.
+- Changed: the **Text** kind of button is plain text now (`DsButtonStyle.plain`): no box, no padding, no fill
+  when selected or pressed, so it lines up with the words around it and every one looks the same; on hover a
+  faint 1px underline as long as the words. Nav items too. And **Pills as text** (`plainPills`): a pill's words
+  alone. Written by `dsThemeCss` (unlayered rules over the components' classes). `button-style.ts`, `theme.ts`.
+- Changed: the Theme page's site nav is one height in every style and on phone and desktop (a 24px row 20px
+  from the top; a bar 64px). `showcase/theme-section.tsx`.
+- Added: a third nav style, **Centred** (`theme.nav.style: "centred"`): a bar across the whole width, the name in
+  the middle, the links either side. And a **line under** any nav (`theme.nav.line`, `DsTopBar`'s `line`), the
+  borders' 1px rule. `nav-style.ts`, `primitives/top-bar.tsx`, `theme-file.ts`.
+- Added: a style can set its own nav, its cards' colour, square buttons and labels in capitals (`DsTaste`'s
+  `nav`, `surface`, `square`, `caps`). Picking a style now sets the nav too (Parabola's floating one for the
+  styles that set none).
+- Changed: the Elegant style is **Editorial**, with a new look: a white page, black type, one serif for
+  headlines and text alike (Geist Serif at Balanced, Garamonds either side), square corners, and the new
+  **Box** button: a 1px outlined box whose label is small spaced capitals. Editorial starts on Text buttons in
+  capitals, pills as text, a solid white Centred nav with a line under it, and paper-coloured cards (`#F4F1EE`). A theme saved as Elegant
+  (or Fashion, Luxury, Timeless) reads as Editorial; one saved as the old Editorial (folded into Classic on
+  2026-11-20) now reads as this one. The Elegant kind of type stays on Typography's rail.
+  `taste.ts`, `character.ts`, `showcase/theme-look.ts`.
+- Added: `caps` on a theme's buttons (`DsButtonStyle`, "Labels in capitals" on the Theme page): every
+  button, nav item and pill is set in small spaced capitals in Geist Sans, whatever the text font is.
+  New variables `--ds-label-family`, `--ds-label-transform`, `--ds-label-tracking`, `--ds-label-scale`.
+  Touches `primitives/button.tsx`, `primitives/nav-item.tsx`, `primitives/pill.tsx`, `button-style.ts`,
+  `theme-file.ts`.
+- Changed: Black and white's buttons at a balanced mood are the text's own colour (as Paper's are), so
+  they are white on a dark page instead of a mid grey. `taste.ts`.
+- Changed: fields have a 1px outline (was 2px). `--ds-field-border-width`, `DS_DEFAULT_FIELD_STYLE`.
+  A theme that set its own width keeps it.
+- Changed: borders are fainter in every base colour, light and dark (Stone `#E7E5E4`, dark `#2C2927`),
+  and in colours derived from a picked hex. The fields' outline is now its own, a step stronger than
+  the borders, so a 1px box still reads. `colours.ts`, `tokens.css`.
+- Changed: text in the Font family is Regular (400) by default: H3, P, Prose and Small were Medium
+  (500). A theme that set a weight keeps it. `theme.ts`, `tokens.css`.
 - Changed: a one-line field (DsInput, DsSearch) fades text that runs past its box at the right edge
   instead of cutting it: the placeholder always, typed text while the field isn't focused.
 

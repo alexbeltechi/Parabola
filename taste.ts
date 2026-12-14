@@ -3,7 +3,7 @@
  * its aesthetics and its personality.
  *
  * - **Style**, the aesthetics: one rail, one pick, as tabs are, never none
- *   (Classic, Minimal, Elegant, Tech, Natural, Retro, Sport; `DS_TASTES`).
+ *   (Classic, Minimal, Editorial, Tech, Natural, Retro, Sport; `DS_TASTES`).
  *   A style chooses a chip on each section's rail: a palette in Colour
  *   (`DS_PALETTES`), a kind of type in Typography (`DS_TYPE_STYLES`), a kind
  *   of button in Buttons (`DS_BUTTON_LOOKS`). Its first pick of each is its
@@ -21,7 +21,10 @@
  * between its picks came first, the same day, and was too much going on.
  * Fashion became Elegant, which Luxury and Sci-fi were too close to: Luxury
  * went into it, Sci-fi into Tech. Default and Editorial became Classic.
- * Gradients stay off every style; Tactile is there to pick by hand.)
+ * Gradients stay off every style; Tactile is there to pick by hand.
+ * Elegant became Editorial in 0.8.0: a printed property guide's look, a
+ * serif for everything read, small spaced capitals for every label, square
+ * corners and outlined boxes for buttons.)
  *
  * These lists are meant to grow. An agent adds a style, a chip, a font pair
  * or a colour from what's current (font trends, a Figma file, Mobbin, an
@@ -29,6 +32,7 @@
  * maker asks for is dials and overrides on their theme, not a new style.
  */
 import { DS_DEFAULT_BUTTON_STYLE, type DsButtonStyle } from "./button-style";
+import { DS_DEFAULT_NAV_STYLE, type DsNavStyle } from "./nav-style";
 import { dsCharacterBase, type DsCharacter, type DsFontPair } from "./character";
 import { dsContrast, dsHexToHsl } from "./colours";
 
@@ -82,7 +86,9 @@ export const DS_PALETTES: readonly DsPalette[] = [
   // Its own look's button (the middle, at a balanced mood) is the text's own colour.
   { id: "classic", label: "Paper", backgrounds: ["#F8F5F0", "#F3F0EA", "#EEE9E0", null], buttons: ["#1C1917", null, "#B0182B"], contrast: [0, 0.1] },
   // No colour at all: white, greys, black.
-  { id: "neutral", label: "Black and white", backgrounds: [null, "#FAFAFA", "#F4F4F5", "#0A0A0A"], buttons: [null, "#0A0A0A", "#52525B"], contrast: [0.05, 0.3] },
+  // As Paper's: at a balanced mood the button is the text's own colour, so it is white on a dark page (a near-black's
+  // dark counterpart is a mid grey, too dim for an outlined box's label).
+  { id: "neutral", label: "Black and white", backgrounds: [null, "#FAFAFA", "#F4F4F5", "#0A0A0A"], buttons: ["#0A0A0A", null, "#52525B"], contrast: [0.05, 0.3] },
   // Clay, sand and moss, muted.
   { id: "earthy", label: "Earthy", backgrounds: ["#F3EEE3", "#EAE4D3", "#E3E7DA", "#2B3328"], buttons: ["#3D4A36", "#8A5A2B", "#A4492B"], contrast: [-0.1, 0.15] },
   // A faint tint of one colour, and a soft mid-tone of it for the buttons. Never bright.
@@ -110,7 +116,7 @@ export const DS_TYPE_STYLES: readonly { id: string; label: string; fonts: readon
       pair("Shrikhand", "", "Geist", AXES),
     ],
   },
-  // Swiss: the grotesques of the International style, set tight. (Was Startup; Editorial, too near Classic, went.)
+  // Swiss: the grotesques of the International style, set tight. (Was Startup.)
   {
     id: "swiss",
     label: "Swiss",
@@ -129,6 +135,18 @@ export const DS_TYPE_STYLES: readonly { id: string; label: string; fonts: readon
       pair("Cormorant Garamond", AXES, "Montserrat", AXES),
       pair("Marcellus", "", "Jost", AXES),
       pair("Cinzel Decorative", ":wght@400;700", "Jost", AXES),
+    ],
+  },
+  // Editorial: one serif for headlines and text alike, as a printed guide is set; labels are capitals in the sans
+  // (the Box button). Parabola's own serif at Balanced, Garamonds either side.
+  {
+    id: "editorial",
+    label: "Editorial",
+    fonts: [
+      pair("EB Garamond", AXES, "EB Garamond", AXES),
+      pair("Geist Serif", "", "Geist Serif", ""),
+      pair("Cormorant Garamond", AXES, "EB Garamond", AXES),
+      pair("Marcellus", "", "EB Garamond", AXES),
     ],
   },
   // Humanist: sans serifs drawn from handwriting, open and warm, the popular Google Fonts ones. (Was Friendly.)
@@ -198,7 +216,10 @@ export const DS_BUTTON_LOOKS: readonly { id: string; label: string; roundness: R
   { id: "soft", label: "Soft", roundness: [1, 1], depth: [0, 0] },
   { id: "sharp", label: "Sharp", roundness: [0, 0.1], depth: [0, 0] },
   { id: "outline", label: "Outline", roundness: [0, 1], depth: [0, 0], style: { fill: "none", outline: true, outlineWidth: 1 } },
-  { id: "text", label: "Text", roundness: [0.5, 1], depth: [0, 0], style: { fill: "none" } },
+  // Editorial's: a square outlined box, its label in small spaced capitals (so are nav items and pills).
+  { id: "box", label: "Box", roundness: [0, 0], depth: [0, 0], style: { fill: "none", outline: true, outlineWidth: 1, caps: true } },
+  // Plain words: no box, no padding, no selected fill; a faint underline on hover (button-style.ts `plain`).
+  { id: "text", label: "Text", roundness: [0, 0], depth: [0, 0], style: { fill: "none", plain: true } },
   // Something to press: the one with a gradient, to pick by hand (no gradients in the styles).
   { id: "tactile", label: "Tactile", roundness: [0.3, 0.7], depth: [0.5, 0.95] },
   // Solid with a thick edge, no gradient.
@@ -238,6 +259,16 @@ export type DsTaste = {
    * rule of voice, for the brand's statement and for an agent writing in it.
    */
   voice: { tone: DsTone; rule: string };
+  /** Its own nav, where it has one (nav-style.ts). */
+  nav?: DsNavStyle;
+  /** Its cards' and panels' colour in light, where it sets one. */
+  surface?: string;
+  /** Its buttons square, whatever their kind's roundness. */
+  square?: boolean;
+  /** Its labels in small spaced capitals (`DsButtonStyle.caps`). */
+  caps?: boolean;
+  /** Its pills as plain text (`DsButtonStyle.plainPills`). */
+  plainPills?: boolean;
 };
 
 export const DS_TASTES: DsTaste[] = [
@@ -249,6 +280,8 @@ export const DS_TASTES: DsTaste[] = [
     palettes: ["classic", "earthy"],
     types: ["classic"],
     buttons: ["soft", "product"],
+    // A white page; the paper is the cards' and panels' colour.
+    surface: "#F4F1EE",
     people: "initials",
     story: "boxed",
     voice: { tone: "considered", rule: "A point of view, argued: essay-like, specific, unhurried." },
@@ -261,18 +294,26 @@ export const DS_TASTES: DsTaste[] = [
     palettes: ["classic", "neutral"],
     types: ["swiss"],
     buttons: ["sharp", "outline"],
+    surface: "#F4F1EE",
     people: "initials",
     story: "boxed",
     voice: { tone: "calm", rule: "As few words as it takes; let the space speak." },
   },
   {
-    id: "elegant",
-    label: "Elegant",
-    ink: [0.55, 0.85],
-    // A refined serif, rich colour, square buttons (briefly called Fashion, which it isn't).
-    palettes: ["classic", "earthy"],
-    types: ["elegant"],
-    buttons: ["sharp", "outline"],
+    id: "editorial",
+    label: "Editorial",
+    ink: [1, 1],
+    // A printed guide, as The Optimist is: a white page with paper-coloured cards and panels, black type, one serif
+    // throughout, labels in small spaced capitals, text buttons, and a solid nav across the top with the name in the
+    // middle and a line under it. (Was Elegant; the Elegant kind of type is still on Typography's rail.)
+    palettes: ["neutral", "classic"],
+    types: ["editorial", "elegant"],
+    buttons: ["text", "box", "sharp"],
+    nav: { style: "centred", surface: "solid", line: true },
+    surface: "#F4F1EE",
+    square: true,
+    caps: true,
+    plainPills: true,
     people: "photo",
     story: "plain",
     voice: { tone: "elegant", rule: "Few words, chosen slowly; never a hard sell." },
@@ -342,7 +383,16 @@ const personality = (mood: number) => [...PERSONALITY].reverse().find((p) => moo
  * Parabola's), the button colour (null: the text's) and the buttons' own
  * look where the kind has one (null: from the depth).
  */
-export type DsTasteDraw = { character: DsCharacter; fonts: DsFontPair | null; button: string | null; buttonStyle: DsButtonStyle | null };
+export type DsTasteDraw = {
+  character: DsCharacter;
+  fonts: DsFontPair | null;
+  button: string | null;
+  buttonStyle: DsButtonStyle | null;
+  /** The site's nav the style wears (Parabola's floating one when it sets none). */
+  nav: DsNavStyle;
+  /** The cards' and panels' colour in light (null: a shade of the page). */
+  surface: string | null;
+};
 
 const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)];
 const between = ([lo, hi]: Range) => Math.round((lo + Math.random() * (hi - lo)) * 100) / 100;
@@ -414,10 +464,14 @@ export function dsPaletteDraw(
   id: string,
   current: DsCharacter,
   mood = current.mood,
-  first = false
+  first = false,
+  // A style with a surface of its own (Classic, Minimal, Editorial) sits on Parabola's white page, its palette's light
+  // background giving way to that surface (a dark one stays): Paper's off-white is the cards' colour, not the page's.
+  onWhite = !!styleOf(current.tastes)?.surface
 ): { character: Pick<DsCharacter, "hue" | "colour" | "brightness" | "warmth" | "contrast">; button: string | null } {
   const palette = DS_PALETTES.find((p) => p.id === id) ?? DS_PALETTES[0];
-  const background = first ? palette.backgrounds[0] : pick(palette.backgrounds);
+  const drawnBackground = first ? palette.backgrounds[0] : pick(palette.backgrounds);
+  const background = onWhite && drawnBackground && dsHexToHsl(drawnBackground)[2] > 0.5 ? null : drawnBackground;
   const hsl = background ? dsHexToHsl(background) : null;
   const character = {
     hue: hsl && hsl[1] > 0 ? Math.round(hsl[0]) : current.hue,
@@ -447,12 +501,13 @@ export function dsShuffleTaste(ids: string[], current: DsCharacter, how: "first"
   const colour = wide && Math.random() < 0.5 ? pick(DS_PALETTES).id : choose(style.palettes);
   const type = wide && Math.random() < 0.5 ? pick(DS_TYPE_STYLES).id : choose(style.types);
   const buttons = choose(style.buttons);
-  const drawn = dsPaletteDraw(colour, current, mood, first);
+  const drawn = dsPaletteDraw(colour, current, mood, first, !!style.surface);
   return {
     character: {
       ...current,
       ...drawn.character,
       ...dsButtonLookAt(buttons, mood),
+      ...(style.square ? { roundness: 0 } : {}),
       ink: first ? along(style.ink, 0.5) : between(style.ink),
       tastes: [style.id],
       scoped: { colour, type, buttons },
@@ -460,7 +515,12 @@ export function dsShuffleTaste(ids: string[], current: DsCharacter, how: "first"
     },
     fonts: dsTypeStyleFonts(type, mood),
     button: drawn.button,
-    buttonStyle: dsButtonLookStyle(buttons),
+    buttonStyle:
+      style.caps || style.plainPills
+        ? { ...(dsButtonLookStyle(buttons) ?? DS_DEFAULT_BUTTON_STYLE), caps: !!style.caps, plainPills: !!style.plainPills }
+        : dsButtonLookStyle(buttons),
+    nav: style.nav ?? DS_DEFAULT_NAV_STYLE,
+    surface: style.surface ?? null,
   };
 }
 

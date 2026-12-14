@@ -29,7 +29,7 @@ import {
   type DsCustomFont,
   type DsFont,
 } from "./fonts";
-import { dsButtonLookAt, dsButtonLookStyle, dsMoodSaturation, dsPaletteButton, dsTypeStyleFonts } from "./taste";
+import { DS_TASTES, dsButtonLookAt, dsButtonLookStyle, dsMoodSaturation, dsPaletteButton, dsTypeStyleFonts } from "./taste";
 import { DS_RADII, DS_RADIUS_MAX, DS_RADIUS_TOKENS, dsRadiusPx, type DsRadius } from "./radius";
 import {
   DS_DEFAULT_CHARACTER,
@@ -96,7 +96,7 @@ export const DS_HEADING_FAMILY = "heading";
  * Each style's default name, family, weight, size and line height (px), as
  * tokens.css sets them (`npm run check` checks): Display to H2 in
  * the Heading family (Geist Serif, which has one weight); H3, the small
- * heading, and the rest in Font at Medium.
+ * heading, and the rest in Font at Regular (Medium until 0.8.0, which read as bold).
  */
 export const DS_TEXT_STYLE_DEFAULTS: Record<
   DsTextStyle,
@@ -105,10 +105,10 @@ export const DS_TEXT_STYLE_DEFAULTS: Record<
   display: { label: "Display", family: "heading", weight: 400, size: 60, lineHeight: 64, use: "Editorial headlines on large screens" },
   h1: { label: "H1", family: "heading", weight: 400, size: 36, lineHeight: 48, use: "Page and post titles" },
   h2: { label: "H2", family: "heading", weight: 400, size: 24, lineHeight: 30, use: "Sections" },
-  h3: { label: "H3", family: "body", weight: 500, size: 18, lineHeight: 26, use: "Small headings, the site's name" },
-  p: { label: "P", family: "body", weight: 500, size: 16, lineHeight: 22, use: "Interface text: buttons, fields, lists" },
-  prose: { label: "Prose", family: "body", weight: 500, size: 18, lineHeight: 28, use: "Paragraphs people read" },
-  small: { label: "Small", family: "body", weight: 500, size: 14, lineHeight: 18, use: "Meta and descriptions; the floor" },
+  h3: { label: "H3", family: "body", weight: 400, size: 18, lineHeight: 26, use: "Small headings, the site's name" },
+  p: { label: "P", family: "body", weight: 400, size: 16, lineHeight: 22, use: "Interface text: buttons, fields, lists" },
+  prose: { label: "Prose", family: "body", weight: 400, size: 18, lineHeight: 28, use: "Paragraphs people read" },
+  small: { label: "Small", family: "body", weight: 400, size: 14, lineHeight: 18, use: "Meta and descriptions; the floor" },
 };
 
 export type DsTextStyleConfig = {
@@ -354,7 +354,7 @@ export function parseDsThemeConfig(value: unknown): DsThemeConfig {
       const family =
         typeof asked === "string" && familyIds.includes(asked) ? asked : familyIds.includes(fallback) ? fallback : DS_BODY_FAMILY;
       const label = typeof t?.label === "string" && t.label.trim() ? t.label.trim().slice(0, 40) : d.label;
-      const weight = px(t?.weight, family === d.family ? d.weight : family === DS_BODY_FAMILY ? 500 : 400, 100, 900);
+      const weight = px(t?.weight, family === d.family ? d.weight : 400, 100, 900);
       return [
         s,
         {
@@ -439,13 +439,25 @@ export function parseDsThemeConfig(value: unknown): DsThemeConfig {
 export function dsThemeWithMood(theme: DsThemeConfig, mood: number): DsThemeConfig {
   const c = theme.character;
   const { colour, type, buttons } = c.scoped;
-  const look = buttons ? dsButtonLookAt(buttons, mood) : null;
+  const taste = DS_TASTES.find((t) => t.id === c.tastes[0]);
+  const look0 = buttons ? dsButtonLookAt(buttons, mood) : null;
+  // A square style (Editorial) stays square at any mood.
+  const look = look0 && taste?.square ? { ...look0, roundness: 0 } : look0;
   const saturation = Math.round(Math.min(1, (c.colour * dsMoodSaturation(mood)) / dsMoodSaturation(c.mood)) * 100) / 100;
   const character = { ...c, mood, ...(look ?? dsMoodDials(mood)), ...(colour ? { colour: saturation } : {}) };
   const colours = colour ? { ...theme.colours, accent: { light: dsPaletteButton(colour, character, mood), dark: null } } : theme.colours;
   // An outline or text button keeps its own look; any other's comes from the depth.
   return dsThemeWithFonts(
-    { ...theme, character, colours, buttons: dsButtonLookStyle(buttons) ?? theme.buttons },
+    {
+      ...theme,
+      character,
+      colours,
+      // Labels in capitals are their own setting: a kind of button's look keeps them.
+      buttons: (() => {
+        const own = dsButtonLookStyle(buttons);
+        return own ? { ...own, caps: theme.buttons?.caps ?? false, plainPills: theme.buttons?.plainPills ?? false } : theme.buttons;
+      })(),
+    },
     type ? dsTypeStyleFonts(type, mood) : dsMoodFonts(mood)
   );
 }
@@ -459,7 +471,8 @@ export function dsThemeWithFonts(theme: DsThemeConfig, fonts: DsFontPair | null)
   const fontId = (face: { label: string; google: string } | undefined, fallback: string) => {
     if (!face) return fallback;
     // One of Parabola's own, by its Google name: no copy of it is added.
-    const own_ = DS_FONTS.find((f) => f.google && f.google.split(":")[0] === face.google.split(":")[0]);
+    // (Geist Serif isn't on Google: it's found by its name.)
+    const own_ = DS_FONTS.find((f) => f.label === face.label || (f.google && f.google.split(":")[0] === face.google.split(":")[0]));
     if (own_) return own_.id;
     const font = dsCustomFontFromInput(face.label);
     if (!font) return fallback;
@@ -672,15 +685,43 @@ const SCOPE_MODE: Record<"light" | "dark", Record<string, string>> = {
  * `data-ds-mode` whatever the page around it is in.
  */
 export function dsThemeCss(theme: DsThemeConfig, scope?: string): string {
-  if (!scope) return `${rule(":root", dsThemeVars(theme))} ${rule(".dark", dsThemeDarkVars(theme))}`;
+  const plain = plainCss(dsThemeButtons(theme), scope ? `.${scope} ` : "");
+  if (!scope) return `${rule(":root", dsThemeVars(theme))} ${rule(".dark", dsThemeDarkVars(theme))}${plain}`;
   const at = `.${scope}`;
   return [
+    plain,
     rule(at, { ...dsThemeVars(theme), ...SCOPE_DERIVED, ...SCOPE_MODE.light }),
     // Dark by its own data-ds-mode, or, with none set, by the page's `.dark`
     // (already there before the first paint, so the scope never flashes light).
     rule(`${at}[data-ds-mode="dark"], .dark ${at}:not([data-ds-mode="light"])`, { ...dsThemeDarkVars(theme), ...SCOPE_MODE.dark }),
     `${at} { font-family: var(--ds-font); color: var(--ds-fg); }`,
   ].join(" ");
+}
+
+/**
+ * Plain buttons and pills (button-style.ts `plain`, `plainPills`): the words alone. Unlayered, so it wins over the
+ * components' own classes (Tailwind's utilities sit in a layer) without !important.
+ */
+function plainCss(style: DsButtonStyle, at: string): string {
+  const out: string[] = [];
+  if (style.plain) {
+    const b = `${at}[data-slot=ds-button], ${at}[data-slot=ds-nav-item]`;
+    out.push(
+      `${b} { background-color: transparent; background-image: none; box-shadow: none; text-shadow: none; backdrop-filter: none; color: var(--ds-fg); padding-inline: 0; border-radius: 0; width: auto; min-width: 0; }`,
+      `${b} { text-decoration-line: none; text-decoration-thickness: 1px; text-underline-offset: 0.3em; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }`,
+      `${at}[data-slot=ds-button]:hover, ${at}[data-slot=ds-nav-item]:hover { background-color: transparent; background-image: none; text-decoration-line: underline; }`,
+      `${at}[data-slot=ds-button]:disabled { color: var(--ds-fg-subtle); text-decoration-line: none; }`,
+      // Side by side, words need room the padding used to give them.
+      `${at}[data-slot=ds-button] + [data-slot=ds-button], ${at}[data-slot=ds-nav-item] + [data-slot=ds-nav-item] { margin-inline-start: 1.25em; }`,
+    );
+  }
+  if (style.plainPills) {
+    out.push(
+      `${at}[data-slot=ds-pill] { background-color: transparent; box-shadow: none; padding-inline: 0; border-radius: 0; color: var(--ds-fg); }`,
+      `${at}[data-slot=ds-pill] + [data-slot=ds-pill] { margin-inline-start: 0.75em; }`,
+    );
+  }
+  return out.length ? ` ${out.join(" ")}` : "";
 }
 
 let release: number | undefined;

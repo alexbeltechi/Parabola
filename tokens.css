@@ -266,7 +266,7 @@
      theme can add more: --ds-family-<id>), and for each text style its
      family, size, line height and weight. These are
      the defaults: Display to H2 in Geist Serif, Regular, everything
-     else (H3 included) in Geist Sans, Medium; a theme overrides them on
+     else (H3 included) in Geist Sans, Regular; a theme overrides them on
      :root (DsThemeStyle). An app that hosts the font files sets
      --ds-font-geist / --ds-font-geist-serif to its family names. */
   --ds-family-body: var(--ds-font-geist, "Geist"), system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -287,19 +287,19 @@
   --ds-font-h3: var(--ds-family-body);
   --ds-text-h3: 18px;
   --ds-text-h3-leading: 26px;
-  --ds-weight-h3: 500;
+  --ds-weight-h3: 400;
   --ds-font-p: var(--ds-family-body);
   --ds-text-p: 16px;
   --ds-text-p-leading: 22px;
-  --ds-weight-p: 500;
+  --ds-weight-p: 400;
   --ds-font-prose: var(--ds-family-body);
   --ds-text-prose: 18px;
   --ds-text-prose-leading: 28px;
-  --ds-weight-prose: 500;
+  --ds-weight-prose: 400;
   --ds-font-small: var(--ds-family-body);
   --ds-text-small: 14px;
   --ds-text-small-leading: 18px;
-  --ds-weight-small: 500;
+  --ds-weight-small: 400;
 
   /* Parabola palette. Ten colours per theme;
      every component draws from these and nothing else.
@@ -322,10 +322,10 @@
   --ds-fg: #000000;
   --ds-fg-muted: #595959;
   --ds-fg-subtle: #78716C;
-  --ds-border: #D6D3D1;
+  --ds-border: #E7E5E4;
   --ds-surface-subtle: #F7F5F2; /* warm off-white cards, 4 darker than the page */
   --ds-field: #FFFFFF;
-  --ds-field-border: #D6D3D1;
+  --ds-field-border: #D1CFCD;
   --ds-surface: #E2DFD9;
   /* The label on it (quiet buttons, light pills): the text, or black or
      white where the text wouldn't read on a theme's own surface. */
@@ -343,8 +343,8 @@
   /* Unset here, so the primary button falls back to the button colour and the
      label on it; a theme with no fill sets them to transparent and the button
      colour (button-style.ts). */
-  /* Fields' outline thickness: 2px, 0 in a theme that turns it off. */
-  --ds-field-border-width: 2px;
+  /* Fields' outline thickness: 1px, 0 in a theme that turns it off. */
+  --ds-field-border-width: 1px;
   /* Derived from the palette (not new colours): hover washes, a thin layer
      of the text colour over default buttons and of the page colour over
      inverted (selected) ones, so hover always moves a button away from its
@@ -454,10 +454,10 @@
   --ds-fg: #FFFFFF;
   --ds-fg-muted: #A0A0A0;
   --ds-fg-subtle: #A8A29E;
-  --ds-border: #44403C;
+  --ds-border: #2C2927;
   --ds-surface-subtle: #1A1918;
   --ds-field: #121110;
-  --ds-field-border: #44403C;
+  --ds-field-border: #454240;
   --ds-surface: #302E2C;
   --ds-on-surface: #FFFFFF;
   /* Selected buttons invert against the page, as the nav pills always have. */

@@ -132,7 +132,7 @@ Typography, Buttons, Fields, Navigation, Social and Icons; each has its own
 dice and Restore, and Restore all (any ⋮ menu) puts everything back.
 
 - **Theme**: one rail. The styles first (`DS_TASTES` filtered in
-  `showcase/theme-look.ts`: Classic, Minimal, Elegant, Tech, Natural), each
+  `showcase/theme-look.ts`: Classic, Minimal, Editorial, Tech, Natural), each
   a whole look (a palette, a kind of type and a kind of button, from
   `taste.ts`); then the themes you kept; then Custom, shown only while
   something has changed (+ keeps it, Delete puts the style back). Every chip
@@ -145,7 +145,7 @@ dice and Restore, and Restore all (any ⋮ menu) puts everything back.
   a look by moving dials.
 - **Palettes, kinds of type, kinds of button** (`taste.ts`): `DS_PALETTES`
   (Paper, Black and white, Earthy, Pastel, Neon), `DS_TYPE_STYLES` (Classic,
-  Swiss, Elegant, Humanist, Funky, Quirky, Retro, Futurist) and
+  Swiss, Elegant, Editorial, Humanist, Funky, Quirky, Retro, Futurist) and
   `DS_BUTTON_LOOKS` (Product, Soft, Sharp, Outline, Text, Tactile, Chunky),
   the chips on the Colour, Typography and Buttons rails.
 - **Colours** (`colours.ts`, `DsThemeColours`), seven, named for what they
@@ -169,7 +169,7 @@ dice and Restore, and Restore all (any ⋮ menu) puts everything back.
 - **The type scale**: for each text style (`DS_TEXT_STYLES`) its name,
   family, weight, size and line height. By default Display to H2 are in
   Heading (Geist Serif, Regular) and the rest, H3 included, in Font
-  (Geist Sans, Medium).
+  (Geist Sans, Regular).
 - **Buttons** (`button-style.ts`): the solid buttons' fill, solid or a
   gradient of the button colour (contrast -1 to 1, 0 flat, above it the
   top lighter), an inset outline (1 to 8px, with an opacity; off by default), a label text shadow cast from a
@@ -177,7 +177,7 @@ dice and Restore, and Restore all (any ⋮ menu) puts everything back.
   (`--ds-button-image`, `--ds-button-ring`, `--ds-button-text-shadow`); and
   their roundness, the radius below, with the pills the same or their own
   (`pillRadius`, `--ds-radius-chip`, `rounded-ds-chip`). Fields have their
-  own outline (`fields`: on, 2px, solid by default; `--ds-field-border-width`;
+  own outline (`fields`: on, 1px, solid by default; `--ds-field-border-width`;
   an invalid field's red outline, `DS_FIELD_INVALID_CLASS`, is always 2px).
 - **Navigation** (`nav-style.ts`, `theme.nav`): its style (`DS_NAV_STYLES`),
   Floating (`DsFloatingBar`, the default: buttons over the page, the title

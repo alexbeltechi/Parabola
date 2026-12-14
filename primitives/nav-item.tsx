@@ -31,8 +31,8 @@ export const dsNavItemVariants = cva(
   {
     variants: {
       size: {
-        default: "h-9 gap-2 rounded-ds-pill px-3 text-p",
-        small: "h-6 gap-1 rounded-ds-control px-2 text-small",
+        default: "h-9 gap-2 rounded-ds-pill px-3 text-p [font-family:var(--ds-label-family,var(--ds-font-p))]! [text-transform:var(--ds-label-transform,none)] [letter-spacing:var(--ds-label-tracking,normal)] [font-size:calc(var(--ds-text-p)*var(--ds-label-scale,1))]",
+        small: "h-6 gap-1 rounded-ds-control px-2 text-small [font-family:var(--ds-label-family,var(--ds-font-small))]! [text-transform:var(--ds-label-transform,none)] [letter-spacing:var(--ds-label-tracking,normal)] [font-size:calc(var(--ds-text-small)*var(--ds-label-scale,1))]",
       },
       selected: {
         true: "bg-ds-button text-ds-on-button ds-hover-inverse",

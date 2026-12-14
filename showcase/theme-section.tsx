@@ -51,6 +51,8 @@ import {
   Blend,
   Dock,
   PanelTop,
+  Search,
+  AlignCenter,
   Moon,
   Sun,
   Sparkles,
@@ -117,6 +119,7 @@ import {
   dsMoodDials,
   dsTemperatureLabel,
   type DsCharacter,
+  dsCharacterButtons,
 } from "../character";
 import {
   DS_BUTTON_LOOKS,
@@ -129,6 +132,7 @@ import {
   dsTasteVoice,
   dsTypeStyleFonts,
   type DsTone,
+  DS_TASTES,
 } from "../taste";
 import {
   DS_BODY_FAMILY,
@@ -906,7 +910,13 @@ function PreviewEmail({
 }
 
 /** The nav choices' icons: its style, and the bar's background. */
-const NAV_ICONS: Record<string, LucideIcon> = { floating: Dock, bar: PanelTop, transparent: Ban, blur: Blend, solid: Square };
+const NAV_ICONS: Record<string, LucideIcon> = { floating: Dock, bar: PanelTop, centred: AlignCenter, transparent: Ban, blur: Blend, solid: Square };
+
+/**
+ * A site's nav, one size in every style and on every screen: its row of small buttons (24px) 20px from the top, and,
+ * for a bar, 20px under it, so a bar is 64px on a phone and a desktop alike.
+ */
+const NAV_ROW = { top: 20 };
 
 /** How wide a page's reading column runs on a desktop: its words, and its nav's row. */
 const READING = 600;
@@ -952,8 +962,9 @@ function PreviewWeb({ theme, phone = false }: { theme: DsThemeConfig; phone?: bo
           // right, both in line with the page under them.
           <DsFloatingBar
             surface={theme.nav.surface}
+            className={theme.nav.line ? "border-b border-ds-border" : undefined}
             column={phone ? undefined : READING}
-            style={{ paddingInline: side, paddingTop: phone ? PHONE.top : 20 }}
+            style={{ paddingInline: side, paddingTop: NAV_ROW.top }}
             leading={<DsFloatingTitle size="small">Ilo Odena</DsFloatingTitle>}
             trailing={
               phone ? (
@@ -970,26 +981,51 @@ function PreviewWeb({ theme, phone = false }: { theme: DsThemeConfig; phone?: bo
               )
             }
           />
-        ) : (
-        <DsTopBar surface={theme.nav.surface} column={phone ? undefined : READING} style={{ paddingTop: phone ? PHONE.top : undefined, paddingInline: side }}>
-            {phone ? (
-              <div className="flex items-center justify-between gap-ds-16 py-ds-4">
-                <span className="text-p whitespace-nowrap text-ds-fg">Ilo Odena</span>
-                <DsButton size="small" variant="text" iconLeft={Menu} aria-label="Menu" />
-              </div>
-            ) : (
-              <div className="flex items-center justify-between gap-ds-16 py-ds-16">
-                <span className="text-p whitespace-nowrap text-ds-fg">Ilo Odena</span>
-                <nav className="flex items-center gap-ds-4" aria-label="Preview nav">
-                  <DsButton variant="text">Work</DsButton>
-                  <DsButton variant="text" current>
+        ) : theme.nav.style === "centred" ? (
+          // Centred, as a printed guide's masthead: across the whole width, the name in the middle, the links either
+          // side (a phone: the menu, the name, search).
+          <DsTopBar surface={theme.nav.surface} line={theme.nav.line} style={{ paddingBlock: NAV_ROW.top, paddingInline: side }}>
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-ds-16">
+              {phone ? (
+                <DsButton size="small" variant="text" iconLeft={Menu} aria-label="Menu" className="justify-self-start" />
+              ) : (
+                <nav className="flex items-center gap-ds-4 justify-self-start" aria-label="Preview nav">
+                  <DsButton size="small" variant="text">Work</DsButton>
+                  <DsButton size="small" variant="text" current>
                     Writing
                   </DsButton>
-                  <DsButton variant="text">About</DsButton>
-                  <DsThemeToggle variant="text" />
                 </nav>
+              )}
+              <span className="text-p whitespace-nowrap text-ds-fg">Ilo Odena</span>
+              <div className="flex items-center gap-ds-4 justify-self-end">
+                {phone ? (
+                  <DsButton size="small" variant="text" iconLeft={Search} aria-label="Search" />
+                ) : (
+                  <>
+                    <DsButton size="small" variant="text">About</DsButton>
+                    <DsThemeToggle size="small" variant="text" />
+                  </>
+                )}
               </div>
-            )}
+            </div>
+          </DsTopBar>
+        ) : (
+          <DsTopBar surface={theme.nav.surface} line={theme.nav.line} column={phone ? undefined : READING} style={{ paddingBlock: NAV_ROW.top, paddingInline: side }}>
+            <div className="flex items-center justify-between gap-ds-16">
+              <span className="text-p whitespace-nowrap text-ds-fg">Ilo Odena</span>
+              {phone ? (
+                <DsButton size="small" variant="text" iconLeft={Menu} aria-label="Menu" />
+              ) : (
+                <nav className="flex items-center gap-ds-4" aria-label="Preview nav">
+                  <DsButton size="small" variant="text">Work</DsButton>
+                  <DsButton size="small" variant="text" current>
+                    Writing
+                  </DsButton>
+                  <DsButton size="small" variant="text">About</DsButton>
+                  <DsThemeToggle size="small" variant="text" />
+                </nav>
+              )}
+            </div>
           </DsTopBar>
         )}
 
@@ -1124,6 +1160,7 @@ const TASTE_ICONS: Record<string, LucideIcon> = {
   product: MousePointerClick,
   soft: Pill,
   sharp: Square,
+  box: Square,
   outline: SquareDashed,
   text: Type,
   tactile: Layers,
@@ -1853,6 +1890,8 @@ function ButtonChoice({
         onChange={(next) => set(next)}
       />
       {toggle("Text shadow", style.shadow, (shadow) => set({ shadow }))}
+      {toggle("Labels in capitals", style.caps, (caps) => set({ caps }))}
+      {toggle("Pills as text", style.plainPills, (plainPills) => set({ plainPills }))}
       {style.shadow && (
         <DsField label="Direction">
           <DsAngleDial
@@ -2212,18 +2251,29 @@ export function ThemeSection() {
             onTheme={setTheme}
             apply={(id, t) => {
               const look = dsButtonLookAt(id, t.character.mood);
+              // The style's own way with buttons stays with any kind: square (Editorial), labels in capitals.
+              const taste = DS_TASTES.find((x) => x.id === t.character.tastes[0]);
+              const own = dsButtonLookStyle(id);
+              const caps = t.buttons?.caps ?? false;
+              const plainPills = t.buttons?.plainPills ?? false;
+              const character = {
+                ...t.character,
+                roundness: taste?.square
+                  ? 0
+                  : (look?.roundness ?? dsMoodDials(t.character.mood).roundness),
+                depth: look?.depth ?? DS_DEFAULT_CHARACTER.depth,
+              };
               return {
                 ...t,
-                character: {
-                  ...t.character,
-                  roundness:
-                    look?.roundness ?? dsMoodDials(t.character.mood).roundness,
-                  depth: look?.depth ?? DS_DEFAULT_CHARACTER.depth,
-                },
+                character,
                 radius: null,
                 pillRadius: null,
                 // Outline and Text have a look of their own (no fill); the others come from the depth.
-                buttons: dsButtonLookStyle(id),
+                buttons: own
+                  ? { ...own, caps, plainPills }
+                  : caps || plainPills
+                    ? { ...dsCharacterButtons(character), caps, plainPills }
+                    : null,
               };
             }}
           />
@@ -2337,6 +2387,10 @@ export function ThemeSection() {
               ))}
             </div>
           </div>
+          <label className="inline-flex items-center gap-ds-8 self-start text-p text-ds-fg">
+            Line under it
+            <DsSwitch checked={theme.nav.line} onCheckedChange={(line) => setTheme({ ...theme, nav: { ...theme.nav, line } })} />
+          </label>
         </PanelSection>
 
         {/* No dice here: Lucide is the only library that works (colours.ts), so a draw has nothing to pick. */}

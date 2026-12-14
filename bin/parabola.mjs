@@ -20,7 +20,7 @@ var DS_BASE_COLOURS = [
       bg: "#FFFFFF",
       "fg-muted": "#595959",
       "fg-subtle": "#78716C",
-      border: "#D6D3D1",
+      border: "#E7E5E4",
       "surface-subtle": "#F7F5F2",
       field: "#FFFFFF",
       surface: "#E2DFD9",
@@ -30,7 +30,7 @@ var DS_BASE_COLOURS = [
       bg: "#121110",
       "fg-muted": "#A0A0A0",
       "fg-subtle": "#A8A29E",
-      border: "#44403C",
+      border: "#2C2927",
       "surface-subtle": "#1A1918",
       field: "#121110",
       surface: "#302E2C",
@@ -45,7 +45,7 @@ var DS_BASE_COLOURS = [
       bg: "#FFFFFF",
       "fg-muted": "#525252",
       "fg-subtle": "#737373",
-      border: "#D4D4D4",
+      border: "#E5E5E5",
       "surface-subtle": "#FAFAFA",
       field: "#F5F5F5",
       surface: "#E5E5E5",
@@ -55,7 +55,7 @@ var DS_BASE_COLOURS = [
       bg: "#0A0A0A",
       "fg-muted": "#A3A3A3",
       "fg-subtle": "#A3A3A3",
-      border: "#404040",
+      border: "#2E2E2E",
       "surface-subtle": "#171717",
       field: "#1C1C1C",
       surface: "#262626",
@@ -70,7 +70,7 @@ var DS_BASE_COLOURS = [
       bg: "#FFFFFF",
       "fg-muted": "#52525B",
       "fg-subtle": "#71717A",
-      border: "#D4D4D8",
+      border: "#E4E4E7",
       "surface-subtle": "#FAFAFA",
       field: "#F4F4F5",
       surface: "#E4E4E7",
@@ -80,7 +80,7 @@ var DS_BASE_COLOURS = [
       bg: "#09090B",
       "fg-muted": "#A1A1AA",
       "fg-subtle": "#A1A1AA",
-      border: "#3F3F46",
+      border: "#2E2E33",
       "surface-subtle": "#18181B",
       field: "#1F1F23",
       surface: "#27272A",
@@ -95,7 +95,7 @@ var DS_BASE_COLOURS = [
       bg: "#FFFFFF",
       "fg-muted": "#475569",
       "fg-subtle": "#64748B",
-      border: "#CBD5E1",
+      border: "#E2E8F0",
       "surface-subtle": "#F8FAFC",
       field: "#F1F5F9",
       surface: "#E2E8F0",
@@ -105,7 +105,7 @@ var DS_BASE_COLOURS = [
       bg: "#020617",
       "fg-muted": "#94A3B8",
       "fg-subtle": "#94A3B8",
-      border: "#334155",
+      border: "#253041",
       "surface-subtle": "#0F172A",
       field: "#131C31",
       surface: "#1E293B",
@@ -120,7 +120,7 @@ var DS_BASE_COLOURS = [
       bg: "#FFFFFF",
       "fg-muted": "#4B5563",
       "fg-subtle": "#6B7280",
-      border: "#D1D5DB",
+      border: "#E5E7EB",
       "surface-subtle": "#F9FAFB",
       field: "#F3F4F6",
       surface: "#E5E7EB",
@@ -130,7 +130,7 @@ var DS_BASE_COLOURS = [
       bg: "#030712",
       "fg-muted": "#9CA3AF",
       "fg-subtle": "#9CA3AF",
-      border: "#374151",
+      border: "#283040",
       "surface-subtle": "#111827",
       field: "#161D2B",
       surface: "#1F2937",
@@ -191,7 +191,7 @@ function dsBaseTokens(base, mode) {
     bg: WHITE,
     "fg-muted": dsMix(base, BLACK, 0.7),
     "fg-subtle": base,
-    border: dsMix(base, WHITE, 0.32),
+    border: dsMix(base, WHITE, 0.2),
     "surface-subtle": dsMix(base, WHITE, 0.035),
     field: dsMix(base, WHITE, 0.07),
     surface: dsMix(base, WHITE, 0.2),
@@ -200,7 +200,7 @@ function dsBaseTokens(base, mode) {
     bg: dsMix(base, BLACK, 0.12),
     "fg-muted": dsMix(base, WHITE, 0.45),
     "fg-subtle": dsMix(base, WHITE, 0.7),
-    border: dsMix(base, BLACK, 0.45),
+    border: dsMix(base, BLACK, 0.32),
     "surface-subtle": dsMix(base, BLACK, 0.16),
     field: dsMix(base, BLACK, 0.2),
     surface: dsMix(base, BLACK, 0.3),
@@ -310,7 +310,7 @@ function dsColourTokens(colours, mode, options = {}) {
       // The quieter text: in dark a little closer to the strong text, where it reads fainter.
       "fg-muted": dsMix(fg, bg, Math.min(0.92, (mode === "dark" ? 0.8 : 0.7) + 0.12 * contrast)),
       "fg-subtle": dsMix(fg, bg, Math.min(0.8, (mode === "dark" ? 0.64 : 0.52) + 0.12 * contrast)),
-      border: dsMix(fg, bg, 0.12 * k),
+      border: dsMix(fg, bg, 0.085 * k),
       "surface-subtle": card2,
       // Fields are the page itself, solid: a place to type that shows on a card.
       field: bg,
@@ -346,7 +346,7 @@ function dsColourTokens(colours, mode, options = {}) {
   if (card) tokens["surface-subtle"] = card;
   const field = hexIn(colours.field, mode, () => tokens.bg);
   if (field) tokens.field = field;
-  tokens["field-border"] = field ? dsMix(dsLuminance(field) > 0.18 ? BLACK : WHITE, field, 0.16) : tokens.border;
+  tokens["field-border"] = field ? dsMix(dsLuminance(field) > 0.18 ? BLACK : WHITE, field, 0.16) : dsMix(tokens["fg-subtle"], tokens.bg, 0.34);
   const preset = colours.accent.light && !dsIsHex(colours.accent.light) && !(mode === "dark" && colours.accent.dark);
   const accent = preset ? null : hexIn(colours.accent, mode, () => tokens.fg, onPage, (hex) => hex);
   if (preset) {
@@ -388,10 +388,13 @@ var DS_DEFAULT_BUTTON_STYLE = {
   outlineWidth: 1,
   outlineOpacity: 1,
   shadow: false,
-  shadowAngle: 90
+  shadowAngle: 90,
+  caps: false,
+  plain: false,
+  plainPills: false
 };
 var DS_OUTLINE_MAX = 8;
-var DS_DEFAULT_FIELD_STYLE = { outline: true, outlineWidth: 2, outlineOpacity: 1 };
+var DS_DEFAULT_FIELD_STYLE = { outline: true, outlineWidth: 1, outlineOpacity: 1 };
 var num = (value) => typeof value === "number" && Number.isFinite(value) ? value : null;
 function parseDsButtonStyle(value) {
   const raw = value && typeof value === "object" ? value : {};
@@ -404,7 +407,10 @@ function parseDsButtonStyle(value) {
     ...parseOutline(raw, DS_DEFAULT_BUTTON_STYLE.outlineWidth),
     // The text shadow was `emboss` (a "3D label") for a day.
     shadow: raw.shadow === true || raw.emboss === true,
-    shadowAngle: angle === null ? DS_DEFAULT_BUTTON_STYLE.shadowAngle : (Math.round(angle) % 360 + 360) % 360
+    shadowAngle: angle === null ? DS_DEFAULT_BUTTON_STYLE.shadowAngle : (Math.round(angle) % 360 + 360) % 360,
+    caps: raw.caps === true,
+    plain: raw.plain === true,
+    plainPills: raw.plainPills === true
   };
 }
 function parseOutline(raw, width) {
@@ -426,6 +432,7 @@ function dsFieldStyleVars(style, border) {
     "--ds-field-border": faded(border, style.outlineOpacity)
   };
 }
+var DS_LABEL_SANS = 'var(--ds-font-geist, "Geist"), system-ui, -apple-system, "Segoe UI", sans-serif';
 var SPREAD = 0.2;
 function dsButtonStyleVars(style, button) {
   const [h, s, l] = dsHexToHsl(button);
@@ -441,25 +448,31 @@ function dsButtonStyleVars(style, button) {
     "--ds-button-ring": style.outline ? `inset 0 0 0 ${style.outlineWidth}px ${faded(dsShift(button, dark ? 0.2 : -0.15), style.outlineOpacity)}` : "none",
     "--ds-button-text-shadow": style.shadow ? `${x}px ${y}px 0 ${dsShift(button, dark ? 0.28 : -0.22)}` : "none",
     "--ds-button-fill": style.fill === "none" ? "transparent" : "initial",
-    "--ds-button-label": style.fill === "none" ? button : "initial"
+    "--ds-button-label": style.fill === "none" ? button : "initial",
+    // Labels (buttons, nav items, pills): as the text is, or small spaced capitals in the sans. "initial" leaves
+    // each to its own text style (the components fall back to it).
+    "--ds-label-transform": style.caps ? "uppercase" : "initial",
+    "--ds-label-tracking": style.caps ? "0.14em" : "initial",
+    "--ds-label-scale": style.caps ? "0.8" : "initial",
+    "--ds-label-family": style.caps ? DS_LABEL_SANS : "initial"
   };
 }
 
 // character.ts
 var DS_DEFAULT_TASTES = ["classic"];
 var RETIRED_TASTES = ["restrained", "technical", "approachable", "luxurious", "bold", "candid", "playful", "wacky", "modern", "contemporary", "futuristic"];
-var RENAMED_TASTES = { fashion: "elegant", luxury: "elegant", scifi: "tech", default: "classic", editorial: "classic" };
+var RENAMED_TASTES = { elegant: "editorial", fashion: "editorial", luxury: "editorial", timeless: "editorial", scifi: "tech", default: "classic" };
 var DS_DEFAULT_CHARACTER = {
   tastes: DS_DEFAULT_TASTES,
   // Parabola's own chips: its colours, its fonts, its round buttons. The colour dials are the Classic palette's own
-  // look (taste.ts), its paper, so the default theme is Classic everywhere it's shown.
+  // look (taste.ts), on a white page (its paper is the cards'), so the default theme is Classic everywhere it's shown.
   scoped: { colour: "classic", type: "classic", buttons: "soft" },
   mood: 0.5,
   ink: 1,
   warmth: 0,
   hue: 38,
-  colour: 0.36,
-  brightness: 0.96,
+  colour: 0,
+  brightness: 1,
   contrast: 0.05,
   roundness: 1,
   depth: 0
@@ -493,7 +506,7 @@ var DS_CHARACTER_DIALS = [
   { id: "depth", label: "Depth", min: 0, max: 1, low: "Flat", high: "Deep" }
 ];
 var clamp = (n, min, max) => Math.min(max, Math.max(min, n));
-var RENAMED_TYPES = { startup: "swiss", friendly: "humanist", editorial: "classic" };
+var RENAMED_TYPES = { startup: "swiss", friendly: "humanist", timeless: "editorial" };
 function parseScoped(value) {
   const raw = value && typeof value === "object" ? value : {};
   const out = {};
@@ -559,7 +572,10 @@ function dsCharacterButtons(c) {
     outlineWidth: 1,
     outlineOpacity: Math.round(clamp(c.depth, 0, 1) * 100) / 100,
     shadow: c.depth >= 0.7,
-    shadowAngle: 90
+    shadowAngle: 90,
+    caps: false,
+    plain: false,
+    plainPills: false
   };
 }
 
@@ -827,6 +843,25 @@ function dsSocialWords(s) {
 // spacing.ts
 var DS_SPACES = [4, 8, 16, 20, 32, 40, 80, 160];
 
+// nav-style.ts
+var DS_NAV_STYLES = [
+  { id: "floating", label: "Floating" },
+  { id: "bar", label: "Bar" },
+  { id: "centred", label: "Centred" }
+];
+var DS_NAV_SURFACES = [
+  { id: "transparent", label: "None" },
+  { id: "blur", label: "Blur" },
+  { id: "solid", label: "Solid" }
+];
+var DS_DEFAULT_NAV_STYLE = { style: "floating", surface: "blur", line: false };
+function parseDsNavStyle(value) {
+  const raw = value && typeof value === "object" ? value : {};
+  const style = DS_NAV_STYLES.find((s) => s.id === raw.style)?.id ?? DS_DEFAULT_NAV_STYLE.style;
+  const surface = DS_NAV_SURFACES.find((s) => s.id === raw.surface)?.id ?? DS_DEFAULT_NAV_STYLE.surface;
+  return { style, surface, line: raw.line === true };
+}
+
 // taste.ts
 var pair2 = (heading, headingAxes, body, bodyAxes) => ({
   heading: { label: heading, google: `${heading.replace(/ /g, "+")}${headingAxes}` },
@@ -838,7 +873,9 @@ var DS_PALETTES = [
   // Its own look's button (the middle, at a balanced mood) is the text's own colour.
   { id: "classic", label: "Paper", backgrounds: ["#F8F5F0", "#F3F0EA", "#EEE9E0", null], buttons: ["#1C1917", null, "#B0182B"], contrast: [0, 0.1] },
   // No colour at all: white, greys, black.
-  { id: "neutral", label: "Black and white", backgrounds: [null, "#FAFAFA", "#F4F4F5", "#0A0A0A"], buttons: [null, "#0A0A0A", "#52525B"], contrast: [0.05, 0.3] },
+  // As Paper's: at a balanced mood the button is the text's own colour, so it is white on a dark page (a near-black's
+  // dark counterpart is a mid grey, too dim for an outlined box's label).
+  { id: "neutral", label: "Black and white", backgrounds: [null, "#FAFAFA", "#F4F4F5", "#0A0A0A"], buttons: ["#0A0A0A", null, "#52525B"], contrast: [0.05, 0.3] },
   // Clay, sand and moss, muted.
   { id: "earthy", label: "Earthy", backgrounds: ["#F3EEE3", "#EAE4D3", "#E3E7DA", "#2B3328"], buttons: ["#3D4A36", "#8A5A2B", "#A4492B"], contrast: [-0.1, 0.15] },
   // A faint tint of one colour, and a soft mid-tone of it for the buttons. Never bright.
@@ -857,7 +894,7 @@ var DS_TYPE_STYLES = [
       pair2("Shrikhand", "", "Geist", AXES)
     ]
   },
-  // Swiss: the grotesques of the International style, set tight. (Was Startup; Editorial, too near Classic, went.)
+  // Swiss: the grotesques of the International style, set tight. (Was Startup.)
   {
     id: "swiss",
     label: "Swiss",
@@ -876,6 +913,18 @@ var DS_TYPE_STYLES = [
       pair2("Cormorant Garamond", AXES, "Montserrat", AXES),
       pair2("Marcellus", "", "Jost", AXES),
       pair2("Cinzel Decorative", ":wght@400;700", "Jost", AXES)
+    ]
+  },
+  // Editorial: one serif for headlines and text alike, as a printed guide is set; labels are capitals in the sans
+  // (the Box button). Parabola's own serif at Balanced, Garamonds either side.
+  {
+    id: "editorial",
+    label: "Editorial",
+    fonts: [
+      pair2("EB Garamond", AXES, "EB Garamond", AXES),
+      pair2("Geist Serif", "", "Geist Serif", ""),
+      pair2("Cormorant Garamond", AXES, "EB Garamond", AXES),
+      pair2("Marcellus", "", "EB Garamond", AXES)
     ]
   },
   // Humanist: sans serifs drawn from handwriting, open and warm, the popular Google Fonts ones. (Was Friendly.)
@@ -938,7 +987,10 @@ var DS_BUTTON_LOOKS = [
   { id: "soft", label: "Soft", roundness: [1, 1], depth: [0, 0] },
   { id: "sharp", label: "Sharp", roundness: [0, 0.1], depth: [0, 0] },
   { id: "outline", label: "Outline", roundness: [0, 1], depth: [0, 0], style: { fill: "none", outline: true, outlineWidth: 1 } },
-  { id: "text", label: "Text", roundness: [0.5, 1], depth: [0, 0], style: { fill: "none" } },
+  // Editorial's: a square outlined box, its label in small spaced capitals (so are nav items and pills).
+  { id: "box", label: "Box", roundness: [0, 0], depth: [0, 0], style: { fill: "none", outline: true, outlineWidth: 1, caps: true } },
+  // Plain words: no box, no padding, no selected fill; a faint underline on hover (button-style.ts `plain`).
+  { id: "text", label: "Text", roundness: [0, 0], depth: [0, 0], style: { fill: "none", plain: true } },
   // Something to press: the one with a gradient, to pick by hand (no gradients in the styles).
   { id: "tactile", label: "Tactile", roundness: [0.3, 0.7], depth: [0.5, 0.95] },
   // Solid with a thick edge, no gradient.
@@ -953,6 +1005,8 @@ var DS_TASTES = [
     palettes: ["classic", "earthy"],
     types: ["classic"],
     buttons: ["soft", "product"],
+    // A white page; the paper is the cards' and panels' colour.
+    surface: "#F4F1EE",
     people: "initials",
     story: "boxed",
     voice: { tone: "considered", rule: "A point of view, argued: essay-like, specific, unhurried." }
@@ -965,18 +1019,26 @@ var DS_TASTES = [
     palettes: ["classic", "neutral"],
     types: ["swiss"],
     buttons: ["sharp", "outline"],
+    surface: "#F4F1EE",
     people: "initials",
     story: "boxed",
     voice: { tone: "calm", rule: "As few words as it takes; let the space speak." }
   },
   {
-    id: "elegant",
-    label: "Elegant",
-    ink: [0.55, 0.85],
-    // A refined serif, rich colour, square buttons (briefly called Fashion, which it isn't).
-    palettes: ["classic", "earthy"],
-    types: ["elegant"],
-    buttons: ["sharp", "outline"],
+    id: "editorial",
+    label: "Editorial",
+    ink: [1, 1],
+    // A printed guide, as The Optimist is: a white page with paper-coloured cards and panels, black type, one serif
+    // throughout, labels in small spaced capitals, text buttons, and a solid nav across the top with the name in the
+    // middle and a line under it. (Was Elegant; the Elegant kind of type is still on Typography's rail.)
+    palettes: ["neutral", "classic"],
+    types: ["editorial", "elegant"],
+    buttons: ["text", "box", "sharp"],
+    nav: { style: "centred", surface: "solid", line: true },
+    surface: "#F4F1EE",
+    square: true,
+    caps: true,
+    plainPills: true,
     people: "photo",
     story: "plain",
     voice: { tone: "elegant", rule: "Few words, chosen slowly; never a hard sell." }
@@ -1156,24 +1218,6 @@ function dsRadiusPx(radius) {
   return (DS_RADII.find((r) => r.id === radius) ?? DS_RADII[DS_RADII.length - 1]).px;
 }
 
-// nav-style.ts
-var DS_NAV_STYLES = [
-  { id: "floating", label: "Floating" },
-  { id: "bar", label: "Bar" }
-];
-var DS_NAV_SURFACES = [
-  { id: "transparent", label: "None" },
-  { id: "blur", label: "Blur" },
-  { id: "solid", label: "Solid" }
-];
-var DS_DEFAULT_NAV_STYLE = { style: "floating", surface: "blur" };
-function parseDsNavStyle(value) {
-  const raw = value && typeof value === "object" ? value : {};
-  const style = DS_NAV_STYLES.find((s) => s.id === raw.style)?.id ?? DS_DEFAULT_NAV_STYLE.style;
-  const surface = DS_NAV_SURFACES.find((s) => s.id === raw.surface)?.id ?? DS_DEFAULT_NAV_STYLE.surface;
-  return { style, surface };
-}
-
 // theme.ts
 var DS_TEXT_STYLES = ["display", "h1", "h2", "h3", "p", "prose", "small"];
 var DS_BODY_FAMILY = "body";
@@ -1182,10 +1226,10 @@ var DS_TEXT_STYLE_DEFAULTS = {
   display: { label: "Display", family: "heading", weight: 400, size: 60, lineHeight: 64, use: "Editorial headlines on large screens" },
   h1: { label: "H1", family: "heading", weight: 400, size: 36, lineHeight: 48, use: "Page and post titles" },
   h2: { label: "H2", family: "heading", weight: 400, size: 24, lineHeight: 30, use: "Sections" },
-  h3: { label: "H3", family: "body", weight: 500, size: 18, lineHeight: 26, use: "Small headings, the site's name" },
-  p: { label: "P", family: "body", weight: 500, size: 16, lineHeight: 22, use: "Interface text: buttons, fields, lists" },
-  prose: { label: "Prose", family: "body", weight: 500, size: 18, lineHeight: 28, use: "Paragraphs people read" },
-  small: { label: "Small", family: "body", weight: 500, size: 14, lineHeight: 18, use: "Meta and descriptions; the floor" }
+  h3: { label: "H3", family: "body", weight: 400, size: 18, lineHeight: 26, use: "Small headings, the site's name" },
+  p: { label: "P", family: "body", weight: 400, size: 16, lineHeight: 22, use: "Interface text: buttons, fields, lists" },
+  prose: { label: "Prose", family: "body", weight: 400, size: 18, lineHeight: 28, use: "Paragraphs people read" },
+  small: { label: "Small", family: "body", weight: 400, size: 14, lineHeight: 18, use: "Meta and descriptions; the floor" }
 };
 var DS_DEFAULT_THEME = {
   character: DS_DEFAULT_CHARACTER,
@@ -1307,7 +1351,7 @@ function parseDsThemeConfig(value) {
       const fallback = legacy && d.family === DS_HEADING_FAMILY && families[1]?.font === families[0].font ? DS_BODY_FAMILY : d.family;
       const family = typeof asked === "string" && familyIds.includes(asked) ? asked : familyIds.includes(fallback) ? fallback : DS_BODY_FAMILY;
       const label = typeof t?.label === "string" && t.label.trim() ? t.label.trim().slice(0, 40) : d.label;
-      const weight = px(t?.weight, family === d.family ? d.weight : family === DS_BODY_FAMILY ? 500 : 400, 100, 900);
+      const weight = px(t?.weight, family === d.family ? d.weight : 400, 100, 900);
       return [
         s,
         {
@@ -1494,15 +1538,38 @@ var SCOPE_MODE = {
   }
 };
 function dsThemeCss(theme, scope) {
-  if (!scope) return `${rule(":root", dsThemeVars(theme))} ${rule(".dark", dsThemeDarkVars(theme))}`;
+  const plain = plainCss(dsThemeButtons(theme), scope ? `.${scope} ` : "");
+  if (!scope) return `${rule(":root", dsThemeVars(theme))} ${rule(".dark", dsThemeDarkVars(theme))}${plain}`;
   const at = `.${scope}`;
   return [
+    plain,
     rule(at, { ...dsThemeVars(theme), ...SCOPE_DERIVED, ...SCOPE_MODE.light }),
     // Dark by its own data-ds-mode, or, with none set, by the page's `.dark`
     // (already there before the first paint, so the scope never flashes light).
     rule(`${at}[data-ds-mode="dark"], .dark ${at}:not([data-ds-mode="light"])`, { ...dsThemeDarkVars(theme), ...SCOPE_MODE.dark }),
     `${at} { font-family: var(--ds-font); color: var(--ds-fg); }`
   ].join(" ");
+}
+function plainCss(style, at) {
+  const out = [];
+  if (style.plain) {
+    const b = `${at}[data-slot=ds-button], ${at}[data-slot=ds-nav-item]`;
+    out.push(
+      `${b} { background-color: transparent; background-image: none; box-shadow: none; text-shadow: none; backdrop-filter: none; color: var(--ds-fg); padding-inline: 0; border-radius: 0; width: auto; min-width: 0; }`,
+      `${b} { text-decoration-line: none; text-decoration-thickness: 1px; text-underline-offset: 0.3em; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }`,
+      `${at}[data-slot=ds-button]:hover, ${at}[data-slot=ds-nav-item]:hover { background-color: transparent; background-image: none; text-decoration-line: underline; }`,
+      `${at}[data-slot=ds-button]:disabled { color: var(--ds-fg-subtle); text-decoration-line: none; }`,
+      // Side by side, words need room the padding used to give them.
+      `${at}[data-slot=ds-button] + [data-slot=ds-button], ${at}[data-slot=ds-nav-item] + [data-slot=ds-nav-item] { margin-inline-start: 1.25em; }`
+    );
+  }
+  if (style.plainPills) {
+    out.push(
+      `${at}[data-slot=ds-pill] { background-color: transparent; box-shadow: none; padding-inline: 0; border-radius: 0; color: var(--ds-fg); }`,
+      `${at}[data-slot=ds-pill] + [data-slot=ds-pill] { margin-inline-start: 0.75em; }`
+    );
+  }
+  return out.length ? ` ${out.join(" ")}` : "";
 }
 
 // brand-kit.ts
@@ -1760,9 +1827,9 @@ var COLOUR_PICK_KEYS = ["light", "dark", "lightShift", "darkShift"];
 var FAMILY_KEYS = ["id", "label", "font"];
 var STYLE_KEYS = ["label", "family", "weight", "size", "lineHeight"];
 var CUSTOM_FONT_KEYS = ["id", "label", "google"];
-var BUTTON_KEYS = ["fill", "contrast", "outline", "outlineWidth", "outlineOpacity", "shadow", "shadowAngle"];
+var BUTTON_KEYS = ["fill", "contrast", "outline", "outlineWidth", "outlineOpacity", "shadow", "shadowAngle", "caps", "plain", "plainPills"];
 var FIELD_KEYS = ["outline", "outlineWidth", "outlineOpacity"];
-var NAV_KEYS = ["style", "surface"];
+var NAV_KEYS = ["style", "surface", "line"];
 var CHARACTER_KEYS = ["tastes", "scoped", "mood", ...DS_CHARACTER_DIALS.map((d) => d.id)];
 var THEME_KEYS = [
   "character",
@@ -1940,7 +2007,7 @@ function checkTheme(theme, errors) {
       if (b.outlineWidth !== void 0) range(b.outlineWidth, 1, DS_OUTLINE_MAX, "theme.buttons.outlineWidth", errors);
       if (b.outlineOpacity !== void 0) range(b.outlineOpacity, 0, 1, "theme.buttons.outlineOpacity", errors);
       if (b.shadowAngle !== void 0) range(b.shadowAngle, 0, 360, "theme.buttons.shadowAngle", errors);
-      for (const k of ["outline", "shadow"]) {
+      for (const k of ["outline", "shadow", "caps", "plain", "plainPills"]) {
         if (b[k] !== void 0 && typeof b[k] !== "boolean") errors.push(`theme.buttons.${k}: must be true or false`);
       }
     }
@@ -1966,6 +2033,7 @@ function checkTheme(theme, errors) {
       if (surface !== void 0 && !DS_THEME_FILE_CONTRACT.navSurfaces.some((s) => s === surface)) {
         errors.push(`theme.nav.surface: must be one of ${list(DS_THEME_FILE_CONTRACT.navSurfaces)}`);
       }
+      if (theme.nav.line !== void 0 && typeof theme.nav.line !== "boolean") errors.push("theme.nav.line: must be true or false");
     }
   }
   for (const key of ["composition", "brief", "social"]) {

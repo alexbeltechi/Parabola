@@ -66,20 +66,23 @@ export const DS_DEFAULT_TASTES = ["classic"];
 /** Ids from the Feel and Era tracks, retired the same day for one Style rail and the Mood bar (taste.ts). */
 const RETIRED_TASTES = ["restrained", "technical", "approachable", "luxurious", "bold", "candid", "playful", "wacky", "modern", "contemporary", "futuristic"];
 
-/** Styles renamed or folded into another, the same day: Fashion and Luxury are Elegant, Sci-fi is Tech, Default and Editorial are Classic. */
-const RENAMED_TASTES: Record<string, string> = { fashion: "elegant", luxury: "elegant", scifi: "tech", default: "classic", editorial: "classic" };
+/**
+ * Styles renamed or folded into another: Fashion and Luxury were Elegant, which is Editorial (0.8.0), as
+ * Timeless, its name for a day, is; Sci-fi is Tech, Default is Classic.
+ */
+const RENAMED_TASTES: Record<string, string> = { elegant: "editorial", fashion: "editorial", luxury: "editorial", timeless: "editorial", scifi: "tech", default: "classic" };
 
 export const DS_DEFAULT_CHARACTER: DsCharacter = {
   tastes: DS_DEFAULT_TASTES,
   // Parabola's own chips: its colours, its fonts, its round buttons. The colour dials are the Classic palette's own
-  // look (taste.ts), its paper, so the default theme is Classic everywhere it's shown.
+  // look (taste.ts), on a white page (its paper is the cards'), so the default theme is Classic everywhere it's shown.
   scoped: { colour: "classic", type: "classic", buttons: "soft" },
   mood: 0.5,
   ink: 1,
   warmth: 0,
   hue: 38,
-  colour: 0.36,
-  brightness: 0.96,
+  colour: 0,
+  brightness: 1,
   contrast: 0.05,
   roundness: 1,
   depth: 0,
@@ -166,8 +169,8 @@ export type DsCharacterDial = (typeof DS_CHARACTER_DIALS)[number]["id"];
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 /** The pick on each section's rail, from stored data (a list of pills for a day: its first). */
-/** Typography's chips renamed or taken out (2026-11-20): Startup is Swiss, Friendly Humanist, Editorial went into Classic. */
-const RENAMED_TYPES: Record<string, string> = { startup: "swiss", friendly: "humanist", editorial: "classic" };
+/** Typography's chips renamed (2026-11-20): Startup is Swiss, Friendly Humanist; Timeless is Editorial (0.8.0). */
+const RENAMED_TYPES: Record<string, string> = { startup: "swiss", friendly: "humanist", timeless: "editorial" };
 
 function parseScoped(value: unknown): Partial<Record<DsTasteScope, string>> {
   const raw = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
@@ -271,5 +274,8 @@ export function dsCharacterButtons(c: DsCharacter): DsButtonStyle {
     outlineOpacity: Math.round(clamp(c.depth, 0, 1) * 100) / 100,
     shadow: c.depth >= 0.7,
     shadowAngle: 90,
+    caps: false,
+    plain: false,
+    plainPills: false,
   };
 }
