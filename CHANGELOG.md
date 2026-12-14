@@ -6,6 +6,8 @@ files a change touches when a project is likely to have edited them.
 
 ## Unreleased
 
+## 0.8.0 — 2026-12-14
+
 - Changed: **Classic** and **Minimal** sit on a white page, as Editorial does, with Paper's off-white as their
   cards' and panels' colour (`#F4F1EE`). A style with a surface of its own puts its palette's light background
   there instead of on the page (a dark one stays). Parabola's own look, Classic, is white too
