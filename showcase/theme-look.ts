@@ -14,7 +14,7 @@ import { dsLookSnapshot, dsSameLook, useCustomLooks } from "./custom-looks";
 import { dsCustomName, useThemeEditor } from "./theme-editor";
 
 /** The styles the Theme rail offers: whole looks, a palette, a kind of type and a kind of button each (taste.ts). */
-export const STYLES = DS_TASTES.filter((t) => ["classic", "minimal", "elegant", "tech", "natural"].includes(t.id));
+export const STYLES = DS_TASTES.filter((t) => ["classic", "minimal", "timeless", "tech", "natural"].includes(t.id));
 
 /** A style, applied: one look, the same every time (its first palette, type and buttons). The dice is for chance. */
 export function withStyle(t: DsThemeConfig, id: string): DsThemeConfig {

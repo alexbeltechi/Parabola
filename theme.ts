@@ -96,7 +96,7 @@ export const DS_HEADING_FAMILY = "heading";
  * Each style's default name, family, weight, size and line height (px), as
  * tokens.css sets them (`npm run check` checks): Display to H2 in
  * the Heading family (Geist Serif, which has one weight); H3, the small
- * heading, and the rest in Font at Medium.
+ * heading, and the rest in Font at Regular (Medium until 0.8.0, which read as bold).
  */
 export const DS_TEXT_STYLE_DEFAULTS: Record<
   DsTextStyle,
@@ -105,10 +105,10 @@ export const DS_TEXT_STYLE_DEFAULTS: Record<
   display: { label: "Display", family: "heading", weight: 400, size: 60, lineHeight: 64, use: "Editorial headlines on large screens" },
   h1: { label: "H1", family: "heading", weight: 400, size: 36, lineHeight: 48, use: "Page and post titles" },
   h2: { label: "H2", family: "heading", weight: 400, size: 24, lineHeight: 30, use: "Sections" },
-  h3: { label: "H3", family: "body", weight: 500, size: 18, lineHeight: 26, use: "Small headings, the site's name" },
-  p: { label: "P", family: "body", weight: 500, size: 16, lineHeight: 22, use: "Interface text: buttons, fields, lists" },
-  prose: { label: "Prose", family: "body", weight: 500, size: 18, lineHeight: 28, use: "Paragraphs people read" },
-  small: { label: "Small", family: "body", weight: 500, size: 14, lineHeight: 18, use: "Meta and descriptions; the floor" },
+  h3: { label: "H3", family: "body", weight: 400, size: 18, lineHeight: 26, use: "Small headings, the site's name" },
+  p: { label: "P", family: "body", weight: 400, size: 16, lineHeight: 22, use: "Interface text: buttons, fields, lists" },
+  prose: { label: "Prose", family: "body", weight: 400, size: 18, lineHeight: 28, use: "Paragraphs people read" },
+  small: { label: "Small", family: "body", weight: 400, size: 14, lineHeight: 18, use: "Meta and descriptions; the floor" },
 };
 
 export type DsTextStyleConfig = {
@@ -354,7 +354,7 @@ export function parseDsThemeConfig(value: unknown): DsThemeConfig {
       const family =
         typeof asked === "string" && familyIds.includes(asked) ? asked : familyIds.includes(fallback) ? fallback : DS_BODY_FAMILY;
       const label = typeof t?.label === "string" && t.label.trim() ? t.label.trim().slice(0, 40) : d.label;
-      const weight = px(t?.weight, family === d.family ? d.weight : family === DS_BODY_FAMILY ? 500 : 400, 100, 900);
+      const weight = px(t?.weight, family === d.family ? d.weight : 400, 100, 900);
       return [
         s,
         {
@@ -459,7 +459,8 @@ export function dsThemeWithFonts(theme: DsThemeConfig, fonts: DsFontPair | null)
   const fontId = (face: { label: string; google: string } | undefined, fallback: string) => {
     if (!face) return fallback;
     // One of Parabola's own, by its Google name: no copy of it is added.
-    const own_ = DS_FONTS.find((f) => f.google && f.google.split(":")[0] === face.google.split(":")[0]);
+    // (Geist Serif isn't on Google: it's found by its name.)
+    const own_ = DS_FONTS.find((f) => f.label === face.label || (f.google && f.google.split(":")[0] === face.google.split(":")[0]));
     if (own_) return own_.id;
     const font = dsCustomFontFromInput(face.label);
     if (!font) return fallback;

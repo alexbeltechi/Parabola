@@ -91,9 +91,9 @@ export const dsButtonVariants = cva(
         text: "text-ds-fg hover:bg-ds-surface/40 disabled:bg-transparent disabled:text-ds-fg-subtle",
       },
       size: {
-        large: "gap-2 rounded-ds-pill text-prose [&_svg]:size-5",
-        default: "gap-2 rounded-ds-pill text-p",
-        small: "gap-1 rounded-ds-control text-small",
+        large: "gap-2 rounded-ds-pill text-prose [font-family:var(--ds-label-family,var(--ds-font-prose))]! [text-transform:var(--ds-label-transform,none)] [letter-spacing:var(--ds-label-tracking,normal)] [font-size:calc(var(--ds-text-prose)*var(--ds-label-scale,1))] [&_svg]:size-5",
+        default: "gap-2 rounded-ds-pill text-p [font-family:var(--ds-label-family,var(--ds-font-p))]! [text-transform:var(--ds-label-transform,none)] [letter-spacing:var(--ds-label-tracking,normal)] [font-size:calc(var(--ds-text-p)*var(--ds-label-scale,1))]",
+        small: "gap-1 rounded-ds-control text-small [font-family:var(--ds-label-family,var(--ds-font-small))]! [text-transform:var(--ds-label-transform,none)] [letter-spacing:var(--ds-label-tracking,normal)] [font-size:calc(var(--ds-text-small)*var(--ds-label-scale,1))]",
       },
       /** Pressed or current: set from those props rather than passed directly. */
       inverse: {

@@ -20,7 +20,7 @@ import { cn } from "../cn";
 export const dsPillVariants = cva(
   [
     "inline-flex h-[22px] shrink-0 items-center justify-center gap-1 rounded-ds-chip px-1.5",
-    "text-small whitespace-nowrap",
+    "text-small whitespace-nowrap [font-family:var(--ds-label-family,var(--ds-font-small))]! [text-transform:var(--ds-label-transform,none)] [letter-spacing:var(--ds-label-tracking,normal)] [font-size:calc(var(--ds-text-small)*var(--ds-label-scale,1))]",
     "[&_svg]:pointer-events-none [&_svg]:size-3 [&_svg]:shrink-0",
   ],
   {

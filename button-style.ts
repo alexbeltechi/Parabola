@@ -14,9 +14,9 @@
  *   it holds its shape, at `outlineOpacity` (1 solid, 0 gone). Off by
  *   default.
  *
- * Fields have an outline of their own (`DsFieldStyle`): on by default, 2px,
- * in `--ds-field-border` (colours.ts), which can be turned off, thinner or
- * thicker, or see-through.
+ * Fields have an outline of their own (`DsFieldStyle`): on by default, 1px,
+ * in `--ds-field-border` (colours.ts), which can be turned off, thicker, or
+ * see-through.
  * - shadow: a text shadow, 1px, on the label only (icons stay flat), cast
  *   away from a light at `shadowAngle` degrees as Photoshop has it (90 is
  *   light from above, the shadow falling below): the button colour a step
@@ -45,6 +45,11 @@ export type DsButtonStyle = {
   shadow: boolean;
   /** Where the light comes from, in degrees: 0 the right, 90 above (the shadow falls below), as in Photoshop. */
   shadowAngle: number;
+  /**
+   * Labels in small spaced capitals, in Parabola's sans whatever the text is set in: every button, nav item and
+   * pill, as a printed guide sets its labels (Timeless). Off by default.
+   */
+  caps: boolean;
 };
 
 export const DS_DEFAULT_BUTTON_STYLE: DsButtonStyle = {
@@ -55,16 +60,17 @@ export const DS_DEFAULT_BUTTON_STYLE: DsButtonStyle = {
   outlineOpacity: 1,
   shadow: false,
   shadowAngle: 90,
+  caps: false,
 };
 
 /** The outline widths offered as buttons; any other, up to the most, is typed. */
 export const DS_OUTLINE_WIDTHS = [1, 2] as const;
 export const DS_OUTLINE_MAX = 8;
 
-/** A field's outline (DsInput, selects, dates): on, 2px, solid by default. */
+/** A field's outline (DsInput, selects, dates): on, 1px, solid by default (2px until 0.8.0). */
 export type DsFieldStyle = { outline: boolean; outlineWidth: number; outlineOpacity: number };
 
-export const DS_DEFAULT_FIELD_STYLE: DsFieldStyle = { outline: true, outlineWidth: 2, outlineOpacity: 1 };
+export const DS_DEFAULT_FIELD_STYLE: DsFieldStyle = { outline: true, outlineWidth: 1, outlineOpacity: 1 };
 
 const num = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : null);
 
@@ -81,6 +87,7 @@ export function parseDsButtonStyle(value: unknown): DsButtonStyle {
     // The text shadow was `emboss` (a "3D label") for a day.
     shadow: raw.shadow === true || raw.emboss === true,
     shadowAngle: angle === null ? DS_DEFAULT_BUTTON_STYLE.shadowAngle : ((Math.round(angle) % 360) + 360) % 360,
+    caps: raw.caps === true,
   };
 }
 
@@ -111,6 +118,9 @@ export function dsFieldStyleVars(style: DsFieldStyle, border: string): Record<st
     "--ds-field-border": faded(border, style.outlineOpacity),
   };
 }
+
+/** The sans capitals are set in: Parabola's own (fonts.ts, Geist Sans), whatever the theme's text font is. */
+const DS_LABEL_SANS = 'var(--ds-font-geist, "Geist"), system-ui, -apple-system, "Segoe UI", sans-serif';
 
 /** How far a gradient's ends sit from the button colour, as lightness, at full contrast. */
 const SPREAD = 0.2;
@@ -143,5 +153,11 @@ export function dsButtonStyleVars(style: DsButtonStyle, button: string): Record<
     "--ds-button-text-shadow": style.shadow ? `${x}px ${y}px 0 ${dsShift(button, dark ? 0.28 : -0.22)}` : "none",
     "--ds-button-fill": style.fill === "none" ? "transparent" : "initial",
     "--ds-button-label": style.fill === "none" ? button : "initial",
+    // Labels (buttons, nav items, pills): as the text is, or small spaced capitals in the sans. "initial" leaves
+    // each to its own text style (the components fall back to it).
+    "--ds-label-transform": style.caps ? "uppercase" : "initial",
+    "--ds-label-tracking": style.caps ? "0.14em" : "initial",
+    "--ds-label-scale": style.caps ? "0.8" : "initial",
+    "--ds-label-family": style.caps ? DS_LABEL_SANS : "initial",
   };
 }

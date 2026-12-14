@@ -6,6 +6,25 @@ files a change touches when a project is likely to have edited them.
 
 ## Unreleased
 
+- Changed: the Elegant style is **Timeless**, with a new look: a white page, black type, one serif for
+  headlines and text alike (Geist Serif at Balanced, Garamonds either side), square corners, and the new
+  **Box** button: a 1px outlined box whose label is small spaced capitals. A theme saved as Elegant
+  (or Fashion, Luxury) reads as Timeless. The Elegant kind of type stays on Typography's rail.
+  `taste.ts`, `character.ts`, `showcase/theme-look.ts`.
+- Added: `caps` on a theme's buttons (`DsButtonStyle`, "Labels in capitals" on the Theme page): every
+  button, nav item and pill is set in small spaced capitals in Geist Sans, whatever the text font is.
+  New variables `--ds-label-family`, `--ds-label-transform`, `--ds-label-tracking`, `--ds-label-scale`.
+  Touches `primitives/button.tsx`, `primitives/nav-item.tsx`, `primitives/pill.tsx`, `button-style.ts`,
+  `theme-file.ts`.
+- Changed: Black and white's buttons at a balanced mood are the text's own colour (as Paper's are), so
+  they are white on a dark page instead of a mid grey. `taste.ts`.
+- Changed: fields have a 1px outline (was 2px). `--ds-field-border-width`, `DS_DEFAULT_FIELD_STYLE`.
+  A theme that set its own width keeps it.
+- Changed: borders are fainter in every base colour, light and dark (Stone `#E7E5E4`, dark `#2C2927`),
+  and in colours derived from a picked hex. The fields' outline is now its own, a step stronger than
+  the borders, so a 1px box still reads. `colours.ts`, `tokens.css`.
+- Changed: text in the Font family is Regular (400) by default: H3, P, Prose and Small were Medium
+  (500). A theme that set a weight keeps it. `theme.ts`, `tokens.css`.
 - Changed: a one-line field (DsInput, DsSearch) fades text that runs past its box at the right edge
   instead of cutting it: the placeholder always, typed text while the field isn't focused.
 

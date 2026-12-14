@@ -3,7 +3,7 @@
  * its aesthetics and its personality.
  *
  * - **Style**, the aesthetics: one rail, one pick, as tabs are, never none
- *   (Classic, Minimal, Elegant, Tech, Natural, Retro, Sport; `DS_TASTES`).
+ *   (Classic, Minimal, Timeless, Tech, Natural, Retro, Sport; `DS_TASTES`).
  *   A style chooses a chip on each section's rail: a palette in Colour
  *   (`DS_PALETTES`), a kind of type in Typography (`DS_TYPE_STYLES`), a kind
  *   of button in Buttons (`DS_BUTTON_LOOKS`). Its first pick of each is its
@@ -21,7 +21,10 @@
  * between its picks came first, the same day, and was too much going on.
  * Fashion became Elegant, which Luxury and Sci-fi were too close to: Luxury
  * went into it, Sci-fi into Tech. Default and Editorial became Classic.
- * Gradients stay off every style; Tactile is there to pick by hand.)
+ * Gradients stay off every style; Tactile is there to pick by hand.
+ * Elegant became Timeless in 0.8.0: a printed property guide's look, a
+ * serif for everything read, small spaced capitals for every label, square
+ * corners and outlined boxes for buttons.)
  *
  * These lists are meant to grow. An agent adds a style, a chip, a font pair
  * or a colour from what's current (font trends, a Figma file, Mobbin, an
@@ -82,7 +85,9 @@ export const DS_PALETTES: readonly DsPalette[] = [
   // Its own look's button (the middle, at a balanced mood) is the text's own colour.
   { id: "classic", label: "Paper", backgrounds: ["#F8F5F0", "#F3F0EA", "#EEE9E0", null], buttons: ["#1C1917", null, "#B0182B"], contrast: [0, 0.1] },
   // No colour at all: white, greys, black.
-  { id: "neutral", label: "Black and white", backgrounds: [null, "#FAFAFA", "#F4F4F5", "#0A0A0A"], buttons: [null, "#0A0A0A", "#52525B"], contrast: [0.05, 0.3] },
+  // As Paper's: at a balanced mood the button is the text's own colour, so it is white on a dark page (a near-black's
+  // dark counterpart is a mid grey, too dim for an outlined box's label).
+  { id: "neutral", label: "Black and white", backgrounds: [null, "#FAFAFA", "#F4F4F5", "#0A0A0A"], buttons: ["#0A0A0A", null, "#52525B"], contrast: [0.05, 0.3] },
   // Clay, sand and moss, muted.
   { id: "earthy", label: "Earthy", backgrounds: ["#F3EEE3", "#EAE4D3", "#E3E7DA", "#2B3328"], buttons: ["#3D4A36", "#8A5A2B", "#A4492B"], contrast: [-0.1, 0.15] },
   // A faint tint of one colour, and a soft mid-tone of it for the buttons. Never bright.
@@ -129,6 +134,18 @@ export const DS_TYPE_STYLES: readonly { id: string; label: string; fonts: readon
       pair("Cormorant Garamond", AXES, "Montserrat", AXES),
       pair("Marcellus", "", "Jost", AXES),
       pair("Cinzel Decorative", ":wght@400;700", "Jost", AXES),
+    ],
+  },
+  // Timeless: one serif for headlines and text alike, as a printed guide is set; labels are capitals in the sans
+  // (the Box button). Parabola's own serif at Balanced, Garamonds either side.
+  {
+    id: "timeless",
+    label: "Timeless",
+    fonts: [
+      pair("EB Garamond", AXES, "EB Garamond", AXES),
+      pair("Geist Serif", "", "Geist Serif", ""),
+      pair("Cormorant Garamond", AXES, "EB Garamond", AXES),
+      pair("Marcellus", "", "EB Garamond", AXES),
     ],
   },
   // Humanist: sans serifs drawn from handwriting, open and warm, the popular Google Fonts ones. (Was Friendly.)
@@ -198,6 +215,8 @@ export const DS_BUTTON_LOOKS: readonly { id: string; label: string; roundness: R
   { id: "soft", label: "Soft", roundness: [1, 1], depth: [0, 0] },
   { id: "sharp", label: "Sharp", roundness: [0, 0.1], depth: [0, 0] },
   { id: "outline", label: "Outline", roundness: [0, 1], depth: [0, 0], style: { fill: "none", outline: true, outlineWidth: 1 } },
+  // Timeless's: a square outlined box, its label in small spaced capitals (so are nav items and pills).
+  { id: "box", label: "Box", roundness: [0, 0], depth: [0, 0], style: { fill: "none", outline: true, outlineWidth: 1, caps: true } },
   { id: "text", label: "Text", roundness: [0.5, 1], depth: [0, 0], style: { fill: "none" } },
   // Something to press: the one with a gradient, to pick by hand (no gradients in the styles).
   { id: "tactile", label: "Tactile", roundness: [0.3, 0.7], depth: [0.5, 0.95] },
@@ -266,13 +285,14 @@ export const DS_TASTES: DsTaste[] = [
     voice: { tone: "calm", rule: "As few words as it takes; let the space speak." },
   },
   {
-    id: "elegant",
-    label: "Elegant",
-    ink: [0.55, 0.85],
-    // A refined serif, rich colour, square buttons (briefly called Fashion, which it isn't).
-    palettes: ["classic", "earthy"],
-    types: ["elegant"],
-    buttons: ["sharp", "outline"],
+    id: "timeless",
+    label: "Timeless",
+    ink: [1, 1],
+    // A printed guide: a white page (or paper), black type, one serif throughout, labels in small spaced capitals,
+    // square outlined boxes. (Was Elegant; the Elegant kind of type is still on Typography's rail.)
+    palettes: ["neutral", "classic"],
+    types: ["timeless", "elegant"],
+    buttons: ["box", "sharp"],
     people: "photo",
     story: "plain",
     voice: { tone: "elegant", rule: "Few words, chosen slowly; never a hard sell." },

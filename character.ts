@@ -66,8 +66,11 @@ export const DS_DEFAULT_TASTES = ["classic"];
 /** Ids from the Feel and Era tracks, retired the same day for one Style rail and the Mood bar (taste.ts). */
 const RETIRED_TASTES = ["restrained", "technical", "approachable", "luxurious", "bold", "candid", "playful", "wacky", "modern", "contemporary", "futuristic"];
 
-/** Styles renamed or folded into another, the same day: Fashion and Luxury are Elegant, Sci-fi is Tech, Default and Editorial are Classic. */
-const RENAMED_TASTES: Record<string, string> = { fashion: "elegant", luxury: "elegant", scifi: "tech", default: "classic", editorial: "classic" };
+/**
+ * Styles renamed or folded into another: Fashion and Luxury were Elegant, which is Timeless (0.8.0); Sci-fi is Tech,
+ * Default and Editorial are Classic.
+ */
+const RENAMED_TASTES: Record<string, string> = { elegant: "timeless", fashion: "timeless", luxury: "timeless", scifi: "tech", default: "classic", editorial: "classic" };
 
 export const DS_DEFAULT_CHARACTER: DsCharacter = {
   tastes: DS_DEFAULT_TASTES,
@@ -271,5 +274,6 @@ export function dsCharacterButtons(c: DsCharacter): DsButtonStyle {
     outlineOpacity: Math.round(clamp(c.depth, 0, 1) * 100) / 100,
     shadow: c.depth >= 0.7,
     shadowAngle: 90,
+    caps: false,
   };
 }

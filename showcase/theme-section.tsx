@@ -1118,12 +1118,14 @@ const TASTE_ICONS: Record<string, LucideIcon> = {
   futurist: Orbit,
   swiss: Grid3x3,
   elegant: Feather,
+  timeless: Feather,
   funky: Disc3,
   quirky: Shapes,
   // Buttons' rail.
   product: MousePointerClick,
   soft: Pill,
   sharp: Square,
+  box: Square,
   outline: SquareDashed,
   text: Type,
   tactile: Layers,
@@ -1853,6 +1855,7 @@ function ButtonChoice({
         onChange={(next) => set(next)}
       />
       {toggle("Text shadow", style.shadow, (shadow) => set({ shadow }))}
+      {toggle("Labels in capitals", style.caps, (caps) => set({ caps }))}
       {style.shadow && (
         <DsField label="Direction">
           <DsAngleDial

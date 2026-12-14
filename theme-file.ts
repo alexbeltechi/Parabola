@@ -30,7 +30,7 @@ const COLOUR_PICK_KEYS = ["light", "dark", "lightShift", "darkShift"] as const;
 const FAMILY_KEYS = ["id", "label", "font"] as const;
 const STYLE_KEYS = ["label", "family", "weight", "size", "lineHeight"] as const;
 const CUSTOM_FONT_KEYS = ["id", "label", "google"] as const;
-const BUTTON_KEYS = ["fill", "contrast", "outline", "outlineWidth", "outlineOpacity", "shadow", "shadowAngle"] as const;
+const BUTTON_KEYS = ["fill", "contrast", "outline", "outlineWidth", "outlineOpacity", "shadow", "shadowAngle", "caps"] as const;
 const FIELD_KEYS = ["outline", "outlineWidth", "outlineOpacity"] as const;
 const NAV_KEYS = ["style", "surface"] as const;
 const CHARACTER_KEYS = ["tastes", "scoped", "mood", ...DS_CHARACTER_DIALS.map((d) => d.id)] as const;
@@ -232,7 +232,7 @@ function checkTheme(theme: Obj, errors: string[]) {
       if (b.outlineWidth !== undefined) range(b.outlineWidth, 1, DS_OUTLINE_MAX, "theme.buttons.outlineWidth", errors);
       if (b.outlineOpacity !== undefined) range(b.outlineOpacity, 0, 1, "theme.buttons.outlineOpacity", errors);
       if (b.shadowAngle !== undefined) range(b.shadowAngle, 0, 360, "theme.buttons.shadowAngle", errors);
-      for (const k of ["outline", "shadow"] as const) {
+      for (const k of ["outline", "shadow", "caps"] as const) {
         if (b[k] !== undefined && typeof b[k] !== "boolean") errors.push(`theme.buttons.${k}: must be true or false`);
       }
     }
