@@ -705,11 +705,12 @@ export function dsThemeCss(theme: DsThemeConfig, scope?: string): string {
 function plainCss(style: DsButtonStyle, at: string): string {
   const out: string[] = [];
   if (style.plain) {
-    const b = `${at}[data-slot=ds-button], ${at}[data-slot=ds-nav-item]`;
+    // An outline button keeps its line and padding: it's the one framed action among the words.
+    const b = `${at}[data-slot=ds-button]:not([data-outline]), ${at}[data-slot=ds-nav-item]`;
     out.push(
       `${b} { background-color: transparent; background-image: none; box-shadow: none; text-shadow: none; backdrop-filter: none; color: var(--ds-fg); padding-inline: 0; border-radius: 0; width: auto; min-width: 0; }`,
       `${b} { text-decoration-line: none; text-decoration-thickness: 1px; text-underline-offset: 0.3em; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }`,
-      `${at}[data-slot=ds-button]:hover, ${at}[data-slot=ds-nav-item]:hover { background-color: transparent; background-image: none; text-decoration-line: underline; }`,
+      `${at}[data-slot=ds-button]:not([data-outline]):hover, ${at}[data-slot=ds-nav-item]:hover { background-color: transparent; background-image: none; text-decoration-line: underline; }`,
       `${at}[data-slot=ds-button]:disabled { color: var(--ds-fg-subtle); text-decoration-line: none; }`,
       // Side by side, words need room the padding used to give them.
       `${at}[data-slot=ds-button] + [data-slot=ds-button], ${at}[data-slot=ds-nav-item] + [data-slot=ds-nav-item] { margin-inline-start: 1.25em; }`,
