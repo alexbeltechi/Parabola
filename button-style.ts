@@ -50,6 +50,14 @@ export type DsButtonStyle = {
    * pill, as a printed guide sets its labels (Timeless). Off by default.
    */
   caps: boolean;
+  /**
+   * Plain text, nothing else (the Text kind of button): no box, no padding, no fill when it's selected or pressed, so a
+   * button lines up with the words around it and every one in a row looks the same. On hover a faint 1px underline,
+   * as long as the words. Nav items too. (dsThemeCss writes it.)
+   */
+  plain: boolean;
+  /** Pills as plain text too: their words alone, no box, in the text's colour. */
+  plainPills: boolean;
 };
 
 export const DS_DEFAULT_BUTTON_STYLE: DsButtonStyle = {
@@ -61,6 +69,8 @@ export const DS_DEFAULT_BUTTON_STYLE: DsButtonStyle = {
   shadow: false,
   shadowAngle: 90,
   caps: false,
+  plain: false,
+  plainPills: false,
 };
 
 /** The outline widths offered as buttons; any other, up to the most, is typed. */
@@ -88,6 +98,8 @@ export function parseDsButtonStyle(value: unknown): DsButtonStyle {
     shadow: raw.shadow === true || raw.emboss === true,
     shadowAngle: angle === null ? DS_DEFAULT_BUTTON_STYLE.shadowAngle : ((Math.round(angle) % 360) + 360) % 360,
     caps: raw.caps === true,
+    plain: raw.plain === true,
+    plainPills: raw.plainPills === true,
   };
 }
 

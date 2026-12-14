@@ -218,7 +218,8 @@ export const DS_BUTTON_LOOKS: readonly { id: string; label: string; roundness: R
   { id: "outline", label: "Outline", roundness: [0, 1], depth: [0, 0], style: { fill: "none", outline: true, outlineWidth: 1 } },
   // Timeless's: a square outlined box, its label in small spaced capitals (so are nav items and pills).
   { id: "box", label: "Box", roundness: [0, 0], depth: [0, 0], style: { fill: "none", outline: true, outlineWidth: 1, caps: true } },
-  { id: "text", label: "Text", roundness: [0.5, 1], depth: [0, 0], style: { fill: "none" } },
+  // Plain words: no box, no padding, no selected fill; a faint underline on hover (button-style.ts `plain`).
+  { id: "text", label: "Text", roundness: [0, 0], depth: [0, 0], style: { fill: "none", plain: true } },
   // Something to press: the one with a gradient, to pick by hand (no gradients in the styles).
   { id: "tactile", label: "Tactile", roundness: [0.3, 0.7], depth: [0.5, 0.95] },
   // Solid with a thick edge, no gradient.
@@ -266,6 +267,8 @@ export type DsTaste = {
   square?: boolean;
   /** Its labels in small spaced capitals (`DsButtonStyle.caps`). */
   caps?: boolean;
+  /** Its pills as plain text (`DsButtonStyle.plainPills`). */
+  plainPills?: boolean;
 };
 
 export const DS_TASTES: DsTaste[] = [
@@ -307,6 +310,7 @@ export const DS_TASTES: DsTaste[] = [
     surface: "#F4F1EE",
     square: true,
     caps: true,
+    plainPills: true,
     people: "photo",
     story: "plain",
     voice: { tone: "elegant", rule: "Few words, chosen slowly; never a hard sell." },
@@ -504,7 +508,10 @@ export function dsShuffleTaste(ids: string[], current: DsCharacter, how: "first"
     },
     fonts: dsTypeStyleFonts(type, mood),
     button: drawn.button,
-    buttonStyle: style.caps ? { ...(dsButtonLookStyle(buttons) ?? DS_DEFAULT_BUTTON_STYLE), caps: true } : dsButtonLookStyle(buttons),
+    buttonStyle:
+      style.caps || style.plainPills
+        ? { ...(dsButtonLookStyle(buttons) ?? DS_DEFAULT_BUTTON_STYLE), caps: !!style.caps, plainPills: !!style.plainPills }
+        : dsButtonLookStyle(buttons),
     nav: style.nav ?? DS_DEFAULT_NAV_STYLE,
     surface: style.surface ?? null,
   };

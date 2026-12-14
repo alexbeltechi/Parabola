@@ -6,6 +6,12 @@ files a change touches when a project is likely to have edited them.
 
 ## Unreleased
 
+- Changed: the **Text** kind of button is plain text now (`DsButtonStyle.plain`): no box, no padding, no fill
+  when selected or pressed, so it lines up with the words around it and every one looks the same; on hover a
+  faint 1px underline as long as the words. Nav items too. And **Pills as text** (`plainPills`): a pill's words
+  alone. Written by `dsThemeCss` (unlayered rules over the components' classes). `button-style.ts`, `theme.ts`.
+- Changed: the Theme page's site nav is one height in every style and on phone and desktop (a 24px row 20px
+  from the top; a bar 64px). `showcase/theme-section.tsx`.
 - Added: a third nav style, **Centred** (`theme.nav.style: "centred"`): a bar across the whole width, the name in
   the middle, the links either side. And a **line under** any nav (`theme.nav.line`, `DsTopBar`'s `line`), the
   borders' 1px rule. `nav-style.ts`, `primitives/top-bar.tsx`, `theme-file.ts`.
@@ -15,7 +21,7 @@ files a change touches when a project is likely to have edited them.
 - Changed: the Elegant style is **Timeless**, with a new look: a white page, black type, one serif for
   headlines and text alike (Geist Serif at Balanced, Garamonds either side), square corners, and the new
   **Box** button: a 1px outlined box whose label is small spaced capitals. Timeless starts on Text buttons in
-  capitals, a solid white Centred nav with a line under it, and paper-coloured cards (`#F4F1EE`). A theme saved as Elegant
+  capitals, pills as text, a solid white Centred nav with a line under it, and paper-coloured cards (`#F4F1EE`). A theme saved as Elegant
   (or Fashion, Luxury) reads as Timeless. The Elegant kind of type stays on Typography's rail.
   `taste.ts`, `character.ts`, `showcase/theme-look.ts`.
 - Added: `caps` on a theme's buttons (`DsButtonStyle`, "Labels in capitals" on the Theme page): every

@@ -389,7 +389,9 @@ var DS_DEFAULT_BUTTON_STYLE = {
   outlineOpacity: 1,
   shadow: false,
   shadowAngle: 90,
-  caps: false
+  caps: false,
+  plain: false,
+  plainPills: false
 };
 var DS_OUTLINE_MAX = 8;
 var DS_DEFAULT_FIELD_STYLE = { outline: true, outlineWidth: 1, outlineOpacity: 1 };
@@ -406,7 +408,9 @@ function parseDsButtonStyle(value) {
     // The text shadow was `emboss` (a "3D label") for a day.
     shadow: raw.shadow === true || raw.emboss === true,
     shadowAngle: angle === null ? DS_DEFAULT_BUTTON_STYLE.shadowAngle : (Math.round(angle) % 360 + 360) % 360,
-    caps: raw.caps === true
+    caps: raw.caps === true,
+    plain: raw.plain === true,
+    plainPills: raw.plainPills === true
   };
 }
 function parseOutline(raw, width) {
@@ -569,7 +573,9 @@ function dsCharacterButtons(c) {
     outlineOpacity: Math.round(clamp(c.depth, 0, 1) * 100) / 100,
     shadow: c.depth >= 0.7,
     shadowAngle: 90,
-    caps: false
+    caps: false,
+    plain: false,
+    plainPills: false
   };
 }
 
@@ -983,7 +989,8 @@ var DS_BUTTON_LOOKS = [
   { id: "outline", label: "Outline", roundness: [0, 1], depth: [0, 0], style: { fill: "none", outline: true, outlineWidth: 1 } },
   // Timeless's: a square outlined box, its label in small spaced capitals (so are nav items and pills).
   { id: "box", label: "Box", roundness: [0, 0], depth: [0, 0], style: { fill: "none", outline: true, outlineWidth: 1, caps: true } },
-  { id: "text", label: "Text", roundness: [0.5, 1], depth: [0, 0], style: { fill: "none" } },
+  // Plain words: no box, no padding, no selected fill; a faint underline on hover (button-style.ts `plain`).
+  { id: "text", label: "Text", roundness: [0, 0], depth: [0, 0], style: { fill: "none", plain: true } },
   // Something to press: the one with a gradient, to pick by hand (no gradients in the styles).
   { id: "tactile", label: "Tactile", roundness: [0.3, 0.7], depth: [0.5, 0.95] },
   // Solid with a thick edge, no gradient.
@@ -1028,6 +1035,7 @@ var DS_TASTES = [
     surface: "#F4F1EE",
     square: true,
     caps: true,
+    plainPills: true,
     people: "photo",
     story: "plain",
     voice: { tone: "elegant", rule: "Few words, chosen slowly; never a hard sell." }
@@ -1527,15 +1535,38 @@ var SCOPE_MODE = {
   }
 };
 function dsThemeCss(theme, scope) {
-  if (!scope) return `${rule(":root", dsThemeVars(theme))} ${rule(".dark", dsThemeDarkVars(theme))}`;
+  const plain = plainCss(dsThemeButtons(theme), scope ? `.${scope} ` : "");
+  if (!scope) return `${rule(":root", dsThemeVars(theme))} ${rule(".dark", dsThemeDarkVars(theme))}${plain}`;
   const at = `.${scope}`;
   return [
+    plain,
     rule(at, { ...dsThemeVars(theme), ...SCOPE_DERIVED, ...SCOPE_MODE.light }),
     // Dark by its own data-ds-mode, or, with none set, by the page's `.dark`
     // (already there before the first paint, so the scope never flashes light).
     rule(`${at}[data-ds-mode="dark"], .dark ${at}:not([data-ds-mode="light"])`, { ...dsThemeDarkVars(theme), ...SCOPE_MODE.dark }),
     `${at} { font-family: var(--ds-font); color: var(--ds-fg); }`
   ].join(" ");
+}
+function plainCss(style, at) {
+  const out = [];
+  if (style.plain) {
+    const b = `${at}[data-slot=ds-button], ${at}[data-slot=ds-nav-item]`;
+    out.push(
+      `${b} { background-color: transparent; background-image: none; box-shadow: none; text-shadow: none; backdrop-filter: none; color: var(--ds-fg); padding-inline: 0; border-radius: 0; width: auto; min-width: 0; }`,
+      `${b} { text-decoration-line: none; text-decoration-thickness: 1px; text-underline-offset: 0.3em; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }`,
+      `${at}[data-slot=ds-button]:hover, ${at}[data-slot=ds-nav-item]:hover { background-color: transparent; background-image: none; text-decoration-line: underline; }`,
+      `${at}[data-slot=ds-button]:disabled { color: var(--ds-fg-subtle); text-decoration-line: none; }`,
+      // Side by side, words need room the padding used to give them.
+      `${at}[data-slot=ds-button] + [data-slot=ds-button], ${at}[data-slot=ds-nav-item] + [data-slot=ds-nav-item] { margin-inline-start: 1.25em; }`
+    );
+  }
+  if (style.plainPills) {
+    out.push(
+      `${at}[data-slot=ds-pill] { background-color: transparent; box-shadow: none; padding-inline: 0; border-radius: 0; color: var(--ds-fg); }`,
+      `${at}[data-slot=ds-pill] + [data-slot=ds-pill] { margin-inline-start: 0.75em; }`
+    );
+  }
+  return out.length ? ` ${out.join(" ")}` : "";
 }
 
 // brand-kit.ts
@@ -1793,7 +1824,7 @@ var COLOUR_PICK_KEYS = ["light", "dark", "lightShift", "darkShift"];
 var FAMILY_KEYS = ["id", "label", "font"];
 var STYLE_KEYS = ["label", "family", "weight", "size", "lineHeight"];
 var CUSTOM_FONT_KEYS = ["id", "label", "google"];
-var BUTTON_KEYS = ["fill", "contrast", "outline", "outlineWidth", "outlineOpacity", "shadow", "shadowAngle", "caps"];
+var BUTTON_KEYS = ["fill", "contrast", "outline", "outlineWidth", "outlineOpacity", "shadow", "shadowAngle", "caps", "plain", "plainPills"];
 var FIELD_KEYS = ["outline", "outlineWidth", "outlineOpacity"];
 var NAV_KEYS = ["style", "surface", "line"];
 var CHARACTER_KEYS = ["tastes", "scoped", "mood", ...DS_CHARACTER_DIALS.map((d) => d.id)];
@@ -1973,7 +2004,7 @@ function checkTheme(theme, errors) {
       if (b.outlineWidth !== void 0) range(b.outlineWidth, 1, DS_OUTLINE_MAX, "theme.buttons.outlineWidth", errors);
       if (b.outlineOpacity !== void 0) range(b.outlineOpacity, 0, 1, "theme.buttons.outlineOpacity", errors);
       if (b.shadowAngle !== void 0) range(b.shadowAngle, 0, 360, "theme.buttons.shadowAngle", errors);
-      for (const k of ["outline", "shadow", "caps"]) {
+      for (const k of ["outline", "shadow", "caps", "plain", "plainPills"]) {
         if (b[k] !== void 0 && typeof b[k] !== "boolean") errors.push(`theme.buttons.${k}: must be true or false`);
       }
     }

@@ -275,5 +275,7 @@ export function dsCharacterButtons(c: DsCharacter): DsButtonStyle {
     shadow: c.depth >= 0.7,
     shadowAngle: 90,
     caps: false,
+    plain: false,
+    plainPills: false,
   };
 }

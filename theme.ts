@@ -455,7 +455,7 @@ export function dsThemeWithMood(theme: DsThemeConfig, mood: number): DsThemeConf
       // Labels in capitals are their own setting: a kind of button's look keeps them.
       buttons: (() => {
         const own = dsButtonLookStyle(buttons);
-        return own ? { ...own, caps: theme.buttons?.caps ?? false } : theme.buttons;
+        return own ? { ...own, caps: theme.buttons?.caps ?? false, plainPills: theme.buttons?.plainPills ?? false } : theme.buttons;
       })(),
     },
     type ? dsTypeStyleFonts(type, mood) : dsMoodFonts(mood)
@@ -685,15 +685,43 @@ const SCOPE_MODE: Record<"light" | "dark", Record<string, string>> = {
  * `data-ds-mode` whatever the page around it is in.
  */
 export function dsThemeCss(theme: DsThemeConfig, scope?: string): string {
-  if (!scope) return `${rule(":root", dsThemeVars(theme))} ${rule(".dark", dsThemeDarkVars(theme))}`;
+  const plain = plainCss(dsThemeButtons(theme), scope ? `.${scope} ` : "");
+  if (!scope) return `${rule(":root", dsThemeVars(theme))} ${rule(".dark", dsThemeDarkVars(theme))}${plain}`;
   const at = `.${scope}`;
   return [
+    plain,
     rule(at, { ...dsThemeVars(theme), ...SCOPE_DERIVED, ...SCOPE_MODE.light }),
     // Dark by its own data-ds-mode, or, with none set, by the page's `.dark`
     // (already there before the first paint, so the scope never flashes light).
     rule(`${at}[data-ds-mode="dark"], .dark ${at}:not([data-ds-mode="light"])`, { ...dsThemeDarkVars(theme), ...SCOPE_MODE.dark }),
     `${at} { font-family: var(--ds-font); color: var(--ds-fg); }`,
   ].join(" ");
+}
+
+/**
+ * Plain buttons and pills (button-style.ts `plain`, `plainPills`): the words alone. Unlayered, so it wins over the
+ * components' own classes (Tailwind's utilities sit in a layer) without !important.
+ */
+function plainCss(style: DsButtonStyle, at: string): string {
+  const out: string[] = [];
+  if (style.plain) {
+    const b = `${at}[data-slot=ds-button], ${at}[data-slot=ds-nav-item]`;
+    out.push(
+      `${b} { background-color: transparent; background-image: none; box-shadow: none; text-shadow: none; backdrop-filter: none; color: var(--ds-fg); padding-inline: 0; border-radius: 0; width: auto; min-width: 0; }`,
+      `${b} { text-decoration-line: none; text-decoration-thickness: 1px; text-underline-offset: 0.3em; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }`,
+      `${at}[data-slot=ds-button]:hover, ${at}[data-slot=ds-nav-item]:hover { background-color: transparent; background-image: none; text-decoration-line: underline; }`,
+      `${at}[data-slot=ds-button]:disabled { color: var(--ds-fg-subtle); text-decoration-line: none; }`,
+      // Side by side, words need room the padding used to give them.
+      `${at}[data-slot=ds-button] + [data-slot=ds-button], ${at}[data-slot=ds-nav-item] + [data-slot=ds-nav-item] { margin-inline-start: 1.25em; }`,
+    );
+  }
+  if (style.plainPills) {
+    out.push(
+      `${at}[data-slot=ds-pill] { background-color: transparent; box-shadow: none; padding-inline: 0; border-radius: 0; color: var(--ds-fg); }`,
+      `${at}[data-slot=ds-pill] + [data-slot=ds-pill] { margin-inline-start: 0.75em; }`,
+    );
+  }
+  return out.length ? ` ${out.join(" ")}` : "";
 }
 
 let release: number | undefined;
